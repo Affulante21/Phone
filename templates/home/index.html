@@ -1,0 +1,891 @@
+  {% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  {% load static %}
+  <title>All Devices Store – Premium Phones & Accessories | Computer Village, Ikeja</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Syne', 'sans-serif'],
+            body: ['Outfit', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              black: '#050508',
+              navy: '#080C1A',
+              cyan: '#00D4FF',
+              'cyan-dim': '#00D4FF22',
+              gold: '#FFB800',
+            }
+          },
+          animation: {
+            'fade-up': 'fadeUp 0.7s ease forwards',
+            'pulse-slow': 'pulse 3s ease-in-out infinite',
+            'float': 'float 4s ease-in-out infinite',
+            'ticker': 'ticker 25s linear infinite',
+          },
+          keyframes: {
+            fadeUp: {
+              '0%': { opacity: 0, transform: 'translateY(30px)' },
+              '100%': { opacity: 1, transform: 'translateY(0)' },
+            },
+            float: {
+              '0%,100%': { transform: 'translateY(0px)' },
+              '50%': { transform: 'translateY(-12px)' },
+            },
+            ticker: {
+              '0%': { transform: 'translateX(0)' },
+              '100%': { transform: 'translateX(-50%)' },
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body { background: #050508; font-family: 'Outfit', sans-serif; }
+
+    .gradient-text {
+      background: linear-gradient(135deg, #00D4FF 0%, #ffffff 50%, #00D4FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero-bg {
+      background: radial-gradient(ellipse 80% 60% at 60% 40%, #00D4FF0A 0%, transparent 70%),
+                  radial-gradient(ellipse 50% 40% at 20% 80%, #FFB80008 0%, transparent 60%),
+                  #050508;
+    }
+
+    .grid-pattern {
+      background-image: linear-gradient(rgba(0,212,255,0.04) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(0,212,255,0.04) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .glow-border { box-shadow: 0 0 0 1px rgba(0,212,255,0.2), inset 0 0 30px rgba(0,212,255,0.03); }
+    .glow-border:hover { box-shadow: 0 0 0 1px rgba(0,212,255,0.5), inset 0 0 40px rgba(0,212,255,0.07), 0 20px 60px rgba(0,0,0,0.5); }
+
+    .phone-card { transition: transform 0.4s cubic-bezier(.25,.8,.25,1), box-shadow 0.4s ease; }
+    .phone-card:hover { transform: translateY(-8px); }
+
+    .nav-blur { backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px); }
+
+    .ticker-wrap { overflow: hidden; white-space: nowrap; }
+    .ticker-inner { display: inline-flex; animation: ticker 30s linear infinite; }
+
+    .animate-on-scroll { opacity: 0; transform: translateY(24px); transition: opacity 0.7s ease, transform 0.7s ease; }
+    .animate-on-scroll.visible { opacity: 1; transform: translateY(0); }
+
+    .btn-cyan {
+      background: #00D4FF;
+      color: #050508;
+      transition: all 0.3s ease;
+    }
+    .btn-cyan:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 10px 30px rgba(0,212,255,0.3); }
+
+    .badge-new { background: linear-gradient(135deg, #00D4FF, #0099FF); }
+    .badge-hot { background: linear-gradient(135deg, #FF6B35, #FFB800); }
+    .badge-sale { background: linear-gradient(135deg, #FF3366, #FF6B35); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: #050508; }
+    ::-webkit-scrollbar-thumb { background: #00D4FF44; border-radius: 2px; }
+
+    .mobile-menu { display: none; }
+    .mobile-menu.open { display: flex; }
+
+    @media (max-width: 768px) {
+      .hero-title { font-size: clamp(2.2rem, 10vw, 4rem) !important; }
+    }
+  </style>
+</head>
+<body class="text-white overflow-x-hidden">
+
+  <!-- ANNOUNCEMENT BAR -->
+  <div class="bg-brand-cyan text-brand-black text-xs font-body font-semibold py-2 overflow-hidden">
+    <div class="ticker-wrap">
+      <div class="ticker-inner gap-16">
+        <span class="px-8">🔥 FREE DELIVERY on orders above ₦50,000 &nbsp;&nbsp;|&nbsp;&nbsp; ✅ 100% Original Devices Guaranteed &nbsp;&nbsp;|&nbsp;&nbsp; 📞 Call Us: 08032052099 &nbsp;&nbsp;|&nbsp;&nbsp; 💳 Pay on Delivery Available &nbsp;&nbsp;|&nbsp;&nbsp; 🏆 Lagos #1 Phone Store &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ Same-Day Pickup at Computer Village &nbsp;&nbsp;|&nbsp;&nbsp;</span>
+        <span class="px-8">🔥 FREE DELIVERY on orders above ₦50,000 &nbsp;&nbsp;|&nbsp;&nbsp; ✅ 100% Original Devices Guaranteed &nbsp;&nbsp;|&nbsp;&nbsp; 📞 Call Us: 08032052099 &nbsp;&nbsp;|&nbsp;&nbsp; 💳 Pay on Delivery Available &nbsp;&nbsp;|&nbsp;&nbsp; 🏆 Lagos #1 Phone Store &nbsp;&nbsp;|&nbsp;&nbsp; ⚡ Same-Day Pickup at Computer Village &nbsp;&nbsp;|&nbsp;&nbsp;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 nav-blur border-b border-white/5" style="background: rgba(5,5,8,0.85);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 lg:h-20">
+
+        <!-- Logo -->
+        <a href="#" class="flex items-center gap-3 flex-shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-brand-cyan flex items-center justify-center flex-shrink-0">
+            <i class="ti ti-device-mobile text-brand-black text-lg"></i>
+          </div>
+          <div>
+            <p class="font-display font-800 text-sm sm:text-base leading-none text-white">ALL DEVICES</p>
+            <p class="font-display font-600 text-xs text-brand-cyan leading-none tracking-widest">STORE</p>
+          </div>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <div class="hidden lg:flex items-center gap-8">
+          <a href="#" class="text-brand-cyan text-sm font-body font-500">Home</a>
+          <a href="#products" class="text-white/60 hover:text-white text-sm font-body font-500 transition">Phones</a>
+          <a href="#categories" class="text-white/60 hover:text-white text-sm font-body font-500 transition">Categories</a>
+          <a href="#deals" class="text-white/60 hover:text-white text-sm font-body font-500 transition">Deals</a>
+          <a href="#contact" class="text-white/60 hover:text-white text-sm font-body font-500 transition">Contact</a>
+        </div>
+
+        <!-- Desktop Right -->
+        <div class="hidden lg:flex items-center gap-3">
+          <a href="tel:08032052099" class="flex items-center gap-2 border border-white/10 hover:border-brand-cyan/50 rounded-xl px-4 py-2.5 text-sm font-body transition group">
+            <i class="ti ti-phone text-brand-cyan text-base"></i>
+            <span class="text-white/80 group-hover:text-white">08032052099</span>
+          </a>
+          <a href="#products" class="btn-cyan font-body font-600 text-sm rounded-xl px-5 py-2.5">
+            Shop Now
+          </a>
+        </div>
+
+        <!-- Mobile Menu Button -->
+        <button id="menuBtn" class="lg:hidden text-white/70 hover:text-white p-2" onclick="toggleMenu()">
+          <i class="ti ti-menu-2 text-2xl"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="mobile-menu lg:hidden flex-col border-t border-white/5 px-4 py-4 gap-1" style="background: rgba(5,5,8,0.98);">
+      <a href="#" class="block px-4 py-3 rounded-xl text-brand-cyan text-sm font-body font-500">Home</a>
+      <a href="#products" class="block px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 text-sm font-body font-500 transition" onclick="toggleMenu()">Phones</a>
+      <a href="#categories" class="block px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 text-sm font-body font-500 transition" onclick="toggleMenu()">Categories</a>
+      <a href="#deals" class="block px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 text-sm font-body font-500 transition" onclick="toggleMenu()">Deals</a>
+      <a href="#contact" class="block px-4 py-3 rounded-xl text-white/70 hover:text-white hover:bg-white/5 text-sm font-body font-500 transition" onclick="toggleMenu()">Contact</a>
+      <div class="pt-3 border-t border-white/5 mt-2 flex flex-col gap-2">
+        <a href="tel:08032052099" class="flex items-center gap-2 px-4 py-3 border border-white/10 rounded-xl text-sm">
+          <i class="ti ti-phone text-brand-cyan"></i>
+          <span class="text-white/80">08032052099</span>
+        </a>
+        <a href="#products" class="btn-cyan font-body font-600 text-sm rounded-xl px-5 py-3 text-center" onclick="toggleMenu()">Shop Now</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- HERO SECTION -->
+ 
+
+ 
+<section class="hero-bg grid-pattern min-h-screen relative flex items-center overflow-hidden pt-0 pb-16 lg:pb-0" style="margin-top: -2rem;">
+  <!-- Decorative orbs -->
+  <div class="absolute top-20 right-0 w-96 h-96 rounded-full opacity-10" style="background: radial-gradient(circle, #00D4FF, transparent 70%);"></div>
+  <div class="absolute bottom-0 left-10 w-64 h-64 rounded-full opacity-5" style="background: radial-gradient(circle, #FFB800, transparent 70%);"></div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
+
+      <!-- Hero Text -->
+      <div class="text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 border border-brand-cyan/30 bg-brand-cyan/5 rounded-full px-4 py-2 mb-6">
+          <span class="w-2 h-2 bg-brand-cyan rounded-full animate-pulse"></span>
+          <span class="text-brand-cyan text-xs font-body font-500 tracking-wider">Computer Village's #1 Phone Store</span>
+        </div>
+
+        <h1 class="hero-title font-display font-800 leading-[1.05] mb-6" style="font-size: clamp(2.8rem, 7vw, 5.5rem);">
+          <span class="gradient-text">All The</span><br />
+          <span class="text-white">Devices You</span><br />
+          <span class="gradient-text">Ever Need.</span>
+        </h1>
+
+        <p class="text-white/50 font-body font-300 text-base sm:text-lg mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+          Premium smartphones, accessories & gadgets at the best prices in Lagos. 100% original devices.
+          Visit us at <span class="text-white/80">8 Oshitelu Street, Computer Village, Ikeja.</span>
+        </p>
+
+        <!-- CTA Buttons -->
+<div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-10">
+
+  <!-- Browse Gadgets -->
+  <a href="{% url 'product_list' %}"
+     class="btn-cyan font-display font-700 text-base rounded-2xl px-8 py-4 flex items-center justify-center gap-2">
+    <i class="ti ti-device-mobile"></i>
+    Browse Gadgets
+  </a>
+
+  <!-- WhatsApp Button -->
+  <div class="relative">
+
+    <!-- WhatsApp badge -->
+    <span class="absolute -top-2 -right-2 bg-green-500 text-white text-xs p-1 rounded-full shadow">
+      <i class="bi bi-whatsapp"></i>
+    </span>
+
+    <a href="https://wa.me/2348032052099"
+       target="_blank"
+       class="flex items-center justify-center gap-2 border border-green-500/40 hover:border-green-400 rounded-2xl px-8 py-4 font-body font-500 text-white/80 hover:text-white transition">
+
+      <!-- WhatsApp icon inside button -->
+      <i class="bi bi-whatsapp text-green-500 text-lg"></i>
+
+      Order on WhatsApp
+    </a>
+
+  </div>
+
+</div>
+
+        <!-- Stats -->
+        <div class="flex gap-8 justify-center lg:justify-start">
+          <div>
+            <p class="font-display font-800 text-2xl text-white">5,000<span class="text-brand-cyan">+</span></p>
+            <p class="text-white/40 text-xs font-body">Happy Customers</p>
+          </div>
+          <div class="w-px bg-white/10"></div>
+          <div>
+            <p class="font-display font-800 text-2xl text-white">200<span class="text-brand-cyan">+</span></p>
+            <p class="text-white/40 text-xs font-body">Phone Models</p>
+          </div>
+          <div class="w-px bg-white/10"></div>
+          <div>
+            <p class="font-display font-800 text-2xl text-white">8<span class="text-brand-cyan">yrs</span></p>
+            <p class="text-white/40 text-xs font-body">In Business</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Hero Visual: Real Store Photo -->
+      <div class="relative flex items-center justify-center py-8 lg:py-0">
+
+        <!-- Glow backdrop -->
+        <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div class="w-80 h-80 rounded-full opacity-20" style="background: radial-gradient(circle, #00D4FF 0%, transparent 70%); filter: blur(40px);"></div>
+        </div>
+
+        <!-- Store photo container -->
+        <div class="relative w-full max-w-lg rounded-2xl overflow-hidden"
+             style="box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 0 1px rgba(0,212,255,0.12);">
+
+         
+<img src="{% static 'images/287fa43308d40156f45c40c4e3ba9d5f (1).png' %}"
+     alt="All Devices Store interior — premium phone displays"
+     class="w-full h-auto block object-cover"
+     style="aspect-ratio: 4/3;"
+     loading="eager">
+
+  
+
+          <!-- Subtle dark gradient overlay at bottom -->
+          <div class="absolute inset-0 pointer-events-none"
+               style="background: linear-gradient(to top, rgba(6,8,16,0.55) 0%, transparent 50%);"></div>
+        </div>
+
+        <!-- Floating info badges -->
+        <div class="absolute top-4 left-0 sm:-left-4 bg-white rounded-2xl px-3 py-2.5 shadow-2xl flex items-center gap-2.5" style="min-width:148px;">
+          <div class="w-8 h-8 rounded-xl bg-green-500 flex items-center justify-center flex-shrink-0">
+            <i class="ti ti-shield-check text-white text-sm"></i>
+          </div>
+          <div>
+            <p class="text-gray-900 text-xs font-body font-600 leading-none">100% Original</p>
+            <p class="text-gray-400 text-xs font-body">Guaranteed</p>
+          </div>
+        </div>
+
+        <div class="absolute bottom-6 right-0 sm:-right-4 bg-white rounded-2xl px-3 py-2.5 shadow-2xl flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0" style="background:#00D4FF;">
+            <i class="ti ti-map-pin text-gray-900 text-sm"></i>
+          </div>
+          <div>
+            <p class="text-gray-900 text-xs font-body font-600 leading-none">Computer Village</p>
+            <p class="text-gray-400 text-xs font-body">Ikeja, Lagos</p>
+          </div>
+        </div>
+
+        <div class="absolute top-1/2 -translate-y-1/2 right-0 sm:-right-4 bg-gray-900 border border-white/10 rounded-2xl px-3 py-2.5 shadow-2xl flex items-center gap-2">
+          <div class="w-2 h-2 bg-green-400 rounded-full animate-pulse flex-shrink-0"></div>
+          <p class="text-white text-xs font-body font-500">Open Now</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+  <!-- BRAND LOGOS BAR -->
+  <section class="border-y border-white/5 py-8" style="background: rgba(255,255,255,0.02);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <p class="text-center text-white/25 text-xs font-body tracking-widest uppercase mb-6">Authorized Stockist Of</p>
+      <div class="flex flex-wrap items-center justify-center gap-8 sm:gap-12 lg:gap-16">
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Apple</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Samsung</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Xiaomi</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Google</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Tecno</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Infinix</span>
+        <span class="font-display font-800 text-white/20 text-xl hover:text-white/50 transition cursor-default">Itel</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- CATEGORIES -->
+  <section id="categories" class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 animate-on-scroll">
+        <p class="text-brand-cyan text-xs font-body tracking-widest uppercase mb-3">Browse By</p>
+        <h2 class="font-display font-800 text-3xl sm:text-4xl lg:text-5xl text-white">Shop by <span class="gradient-text">Category</span></h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4 animate-on-scroll">
+        <!-- iPhone -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-brand-cyan/10 transition">
+            <i class="ti ti-brand-apple text-white/70 group-hover:text-brand-cyan text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">iPhone</p>
+          <p class="text-xs text-white/30 mt-0.5">45+ models</p>
+        </a>
+        <!-- Samsung -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-blue-500/10 transition">
+            <i class="ti ti-device-mobile text-white/70 group-hover:text-blue-400 text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">Samsung</p>
+          <p class="text-xs text-white/30 mt-0.5">60+ models</p>
+        </a>
+        <!-- Tecno/Infinix -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-green-500/10 transition">
+            <i class="ti ti-device-mobile-vibration text-white/70 group-hover:text-green-400 text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">Tecno/Infinix</p>
+          <p class="text-xs text-white/30 mt-0.5">40+ models</p>
+        </a>
+        <!-- Accessories -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-yellow-500/10 transition">
+            <i class="ti ti-headphones text-white/70 group-hover:text-yellow-400 text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">Accessories</p>
+          <p class="text-xs text-white/30 mt-0.5">100+ items</p>
+        </a>
+        <!-- Tablets -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-purple-500/10 transition">
+            <i class="ti ti-device-ipad text-white/70 group-hover:text-purple-400 text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">Tablets</p>
+          <p class="text-xs text-white/30 mt-0.5">20+ models</p>
+        </a>
+        <!-- Smartwatches -->
+        <a href="#" class="group glow-border rounded-2xl p-5 text-center transition-all duration-300 cursor-pointer" style="background: rgba(255,255,255,0.03);">
+          <div class="w-12 h-12 rounded-xl bg-white/5 flex items-center justify-center mx-auto mb-3 group-hover:bg-red-500/10 transition">
+            <i class="ti ti-device-watch text-white/70 group-hover:text-red-400 text-xl transition"></i>
+          </div>
+          <p class="font-body font-500 text-sm text-white/70 group-hover:text-white transition">Smartwatches</p>
+          <p class="text-xs text-white/30 mt-0.5">15+ models</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURED PRODUCTS -->
+  <section id="products" class="py-16 sm:py-24" style="background: rgba(255,255,255,0.01);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 animate-on-scroll">
+        <div>
+          <p class="text-brand-cyan text-xs font-body tracking-widest uppercase mb-3">Hot This Week</p>
+          <h2 class="font-display font-800 text-3xl sm:text-4xl text-white">Featured <span class="gradient-text">Phones</span></h2>
+        </div>
+        <a href="#" class="text-white/50 hover:text-brand-cyan text-sm font-body flex items-center gap-1 transition">View all <i class="ti ti-arrow-right"></i></a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+
+        <!-- iPhone 16 Pro -->
+        <div class="phone-card glow-border rounded-2xl overflow-hidden animate-on-scroll" style="background: linear-gradient(145deg, #0D0D1A, #080814);">
+          <div class="relative p-6 pb-4">
+            <span class="badge-new text-white text-xs font-body font-600 px-2.5 py-1 rounded-full absolute top-4 left-4">NEW</span>
+            <div class="h-40 flex items-center justify-center">
+              <div class="relative">
+                <div class="w-20 h-36 rounded-2xl border border-white/10 flex items-center justify-center" style="background: linear-gradient(145deg, #1C1C2E, #12121A); box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                  <i class="ti ti-device-mobile text-4xl" style="color: #00D4FF;"></i>
+                </div>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-14 h-3 rounded-full opacity-30" style="background: radial-gradient(ellipse, #00D4FF, transparent);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <div class="flex items-center gap-2 mb-1">
+              <p class="font-body font-600 text-white text-base">iPhone 16 Pro Max</p>
+            </div>
+            <p class="text-white/40 text-xs font-body mb-3">256GB · Titanium Black</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-display font-700 text-brand-cyan text-lg">₦950,000</p>
+                <p class="text-white/25 text-xs font-body line-through">₦1,050,000</p>
+              </div>
+              <button class="w-9 h-9 rounded-xl bg-brand-cyan flex items-center justify-center hover:bg-white transition">
+                <i class="ti ti-shopping-cart-plus text-brand-black text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Samsung S25 Ultra -->
+        <div class="phone-card glow-border rounded-2xl overflow-hidden animate-on-scroll" style="background: linear-gradient(145deg, #0D0D1A, #080814);">
+          <div class="relative p-6 pb-4">
+            <span class="badge-hot text-white text-xs font-body font-600 px-2.5 py-1 rounded-full absolute top-4 left-4">🔥 HOT</span>
+            <div class="h-40 flex items-center justify-center">
+              <div class="relative">
+                <div class="w-20 h-36 rounded-2xl border border-white/10 flex items-center justify-center" style="background: linear-gradient(145deg, #1A1A2E, #12121A); box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                  <i class="ti ti-device-mobile text-4xl text-purple-400"></i>
+                </div>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-14 h-3 rounded-full opacity-30" style="background: radial-gradient(ellipse, #A855F7, transparent);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <p class="font-body font-600 text-white text-base mb-1">Samsung S25 Ultra</p>
+            <p class="text-white/40 text-xs font-body mb-3">512GB · Titanium Gray</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-display font-700 text-purple-400 text-lg">₦880,000</p>
+                <p class="text-white/25 text-xs font-body line-through">₦960,000</p>
+              </div>
+              <button class="w-9 h-9 rounded-xl bg-purple-500 flex items-center justify-center hover:bg-white transition">
+                <i class="ti ti-shopping-cart-plus text-white hover:text-brand-black text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Google Pixel 9 -->
+        <div class="phone-card glow-border rounded-2xl overflow-hidden animate-on-scroll" style="background: linear-gradient(145deg, #0D0D1A, #080814);">
+          <div class="relative p-6 pb-4">
+            <span class="badge-sale text-white text-xs font-body font-600 px-2.5 py-1 rounded-full absolute top-4 left-4">SALE</span>
+            <div class="h-40 flex items-center justify-center">
+              <div class="relative">
+                <div class="w-20 h-36 rounded-2xl border border-white/10 flex items-center justify-center" style="background: linear-gradient(145deg, #121A12, #0A120A); box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                  <i class="ti ti-device-mobile text-4xl text-green-400"></i>
+                </div>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-14 h-3 rounded-full opacity-30" style="background: radial-gradient(ellipse, #4ADE80, transparent);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <p class="font-body font-600 text-white text-base mb-1">Google Pixel 9 Pro</p>
+            <p class="text-white/40 text-xs font-body mb-3">256GB · Hazel</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-display font-700 text-green-400 text-lg">₦620,000</p>
+                <p class="text-white/25 text-xs font-body line-through">₦720,000</p>
+              </div>
+              <button class="w-9 h-9 rounded-xl bg-green-500 flex items-center justify-center hover:bg-white transition">
+                <i class="ti ti-shopping-cart-plus text-white text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tecno Phantom -->
+        <div class="phone-card glow-border rounded-2xl overflow-hidden animate-on-scroll" style="background: linear-gradient(145deg, #0D0D1A, #080814);">
+          <div class="relative p-6 pb-4">
+            <span class="text-white text-xs font-body font-600 px-2.5 py-1 rounded-full absolute top-4 left-4 border border-white/15">POPULAR</span>
+            <div class="h-40 flex items-center justify-center">
+              <div class="relative">
+                <div class="w-20 h-36 rounded-2xl border border-white/10 flex items-center justify-center" style="background: linear-gradient(145deg, #1A1210, #120E0A); box-shadow: 0 20px 60px rgba(0,0,0,0.5);">
+                  <i class="ti ti-device-mobile text-4xl text-yellow-400"></i>
+                </div>
+                <div class="absolute -bottom-2 left-1/2 -translate-x-1/2 w-14 h-3 rounded-full opacity-30" style="background: radial-gradient(ellipse, #FACC15, transparent);"></div>
+              </div>
+            </div>
+          </div>
+          <div class="px-5 pb-5">
+            <p class="font-body font-600 text-white text-base mb-1">Tecno Phantom X2 Pro</p>
+            <p class="text-white/40 text-xs font-body mb-3">512GB · Moonlight Silver</p>
+            <div class="flex items-center justify-between">
+              <div>
+                <p class="font-display font-700 text-yellow-400 text-lg">₦250,000</p>
+                <p class="text-white/25 text-xs font-body line-through">₦290,000</p>
+              </div>
+              <button class="w-9 h-9 rounded-xl bg-yellow-500 flex items-center justify-center hover:bg-white transition">
+                <i class="ti ti-shopping-cart-plus text-white text-sm"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- DEALS BANNER -->
+  <section id="deals" class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="rounded-3xl overflow-hidden relative animate-on-scroll" style="background: linear-gradient(135deg, #050A1F 0%, #080C1A 50%, #020A15 100%); border: 1px solid rgba(0,212,255,0.15);">
+        <div class="absolute inset-0" style="background: radial-gradient(ellipse 70% 80% at 80% 50%, rgba(0,212,255,0.06) 0%, transparent 70%);"></div>
+        <div class="relative z-10 grid lg:grid-cols-2 gap-8 p-8 sm:p-12 lg:p-16 items-center">
+          <div>
+            <div class="inline-flex items-center gap-2 bg-red-500/10 border border-red-500/20 rounded-full px-3 py-1.5 mb-5">
+              <span class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></span>
+              <span class="text-red-400 text-xs font-body font-500">Limited Time Offer</span>
+            </div>
+            <h2 class="font-display font-800 text-3xl sm:text-4xl lg:text-5xl text-white mb-4 leading-tight">
+              Get Up To<br /><span class="text-brand-cyan">30% OFF</span><br />This Month
+            </h2>
+            <p class="text-white/50 font-body text-base mb-8 leading-relaxed">
+              Special discounts on selected iPhones, Samsung devices & accessories. 
+              Visit our store or call to claim your deal today.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4">
+              <a href="tel:08032052099" class="btn-cyan font-display font-700 text-base rounded-2xl px-7 py-4 text-center flex items-center justify-center gap-2">
+                <i class="ti ti-phone"></i> Call 08032052099
+              </a>
+              <a href="#contact" class="flex items-center justify-center border border-white/15 hover:border-white/30 rounded-2xl px-7 py-4 font-body font-500 text-white/70 hover:text-white transition">
+                Get Directions
+              </a>
+            </div>
+          </div>
+          <!-- Countdown -->
+          <div class="flex justify-center lg:justify-end">
+            <div class="text-center">
+              <p class="text-white/40 text-xs font-body uppercase tracking-widest mb-5">Deal Ends In</p>
+              <div class="flex gap-4" id="countdown">
+                <div class="text-center">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-brand-cyan/20 flex items-center justify-center" style="background: rgba(0,212,255,0.05);">
+                    <span class="font-display font-800 text-2xl sm:text-3xl text-brand-cyan" id="cd-days">05</span>
+                  </div>
+                  <p class="text-white/30 text-xs mt-2">Days</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-brand-cyan/20 flex items-center justify-center" style="background: rgba(0,212,255,0.05);">
+                    <span class="font-display font-800 text-2xl sm:text-3xl text-brand-cyan" id="cd-hours">14</span>
+                  </div>
+                  <p class="text-white/30 text-xs mt-2">Hours</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-brand-cyan/20 flex items-center justify-center" style="background: rgba(0,212,255,0.05);">
+                    <span class="font-display font-800 text-2xl sm:text-3xl text-brand-cyan" id="cd-mins">32</span>
+                  </div>
+                  <p class="text-white/30 text-xs mt-2">Mins</p>
+                </div>
+                <div class="text-center">
+                  <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl border border-brand-cyan/20 flex items-center justify-center" style="background: rgba(0,212,255,0.05);">
+                    <span class="font-display font-800 text-2xl sm:text-3xl text-brand-cyan" id="cd-secs">00</span>
+                  </div>
+                  <p class="text-white/30 text-xs mt-2">Secs</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY CHOOSE US -->
+  <section class="py-16 sm:py-24" style="background: rgba(255,255,255,0.01);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 animate-on-scroll">
+        <p class="text-brand-cyan text-xs font-body tracking-widest uppercase mb-3">Why Us</p>
+        <h2 class="font-display font-800 text-3xl sm:text-4xl text-white">Why Choose <span class="gradient-text">All Devices Store</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5 hover:border-brand-cyan/20 transition group" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-brand-cyan/10 flex items-center justify-center mb-4 group-hover:bg-brand-cyan/20 transition">
+            <i class="ti ti-shield-check text-brand-cyan text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">100% Original</h3>
+          <p class="text-white/40 text-sm font-body leading-relaxed">Every device we sell is certified original. No UK-used, no clones. Your guarantee of authenticity.</p>
+        </div>
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5 hover:border-purple-500/20 transition group" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-purple-500/10 flex items-center justify-center mb-4 group-hover:bg-purple-500/20 transition">
+            <i class="ti ti-tag text-purple-400 text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Best Prices</h3>
+          <p class="text-white/40 text-sm font-body leading-relaxed">Competitive pricing and flexible payment options. We match prices — bring a quote, we'll beat it.</p>
+        </div>
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5 hover:border-green-500/20 transition group" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center mb-4 group-hover:bg-green-500/20 transition">
+            <i class="ti ti-truck text-green-400 text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Fast Delivery</h3>
+          <p class="text-white/40 text-sm font-body leading-relaxed">Same-day delivery within Lagos Island and Mainland. Pick up in-store or get it at your doorstep.</p>
+        </div>
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5 hover:border-yellow-500/20 transition group" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center mb-4 group-hover:bg-yellow-500/20 transition">
+            <i class="ti ti-headset text-yellow-400 text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Expert Support</h3>
+          <p class="text-white/40 text-sm font-body leading-relaxed">Our team is always ready to help you choose the right device. Call anytime: 08032052099.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="py-16 sm:py-24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 animate-on-scroll">
+        <p class="text-brand-cyan text-xs font-body tracking-widest uppercase mb-3">Reviews</p>
+        <h2 class="font-display font-800 text-3xl sm:text-4xl text-white">What Our <span class="gradient-text">Customers Say</span></h2>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5" style="background: rgba(255,255,255,0.02);">
+          <div class="flex gap-1 mb-4">
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+          </div>
+          <p class="text-white/60 font-body text-sm leading-relaxed mb-4">"Got my iPhone 16 Pro Max here. Price was better than everywhere else in Computer Village and the phone is 100% original. Will always come back!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-brand-cyan/20 flex items-center justify-center">
+              <span class="text-brand-cyan text-xs font-body font-600">AO</span>
+            </div>
+            <div>
+              <p class="text-white text-sm font-body font-500">Adebayo O.</p>
+              <p class="text-white/30 text-xs">Lagos Island</p>
+            </div>
+          </div>
+        </div>
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5" style="background: rgba(255,255,255,0.02);">
+          <div class="flex gap-1 mb-4">
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+          </div>
+          <p class="text-white/60 font-body text-sm leading-relaxed mb-4">"Fast delivery, great customer service. I ordered Samsung S25 Ultra online and it arrived same day. The team at All Devices is very professional."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-purple-500/20 flex items-center justify-center">
+              <span class="text-purple-400 text-xs font-body font-600">CM</span>
+            </div>
+            <div>
+              <p class="text-white text-sm font-body font-500">Chioma M.</p>
+              <p class="text-white/30 text-xs">Lekki</p>
+            </div>
+          </div>
+        </div>
+        <div class="animate-on-scroll rounded-2xl p-6 border border-white/5" style="background: rgba(255,255,255,0.02);">
+          <div class="flex gap-1 mb-4">
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-filled text-yellow-400 text-sm"></i>
+            <i class="ti ti-star-half text-yellow-400 text-sm"></i>
+          </div>
+          <p class="text-white/60 font-body text-sm leading-relaxed mb-4">"Best phone store in Computer Village. Bought Tecno Phantom and they helped me set it up. Very knowledgeable staff. Highly recommended!"</p>
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-full bg-green-500/20 flex items-center justify-center">
+              <span class="text-green-400 text-xs font-body font-600">EK</span>
+            </div>
+            <div>
+              <p class="text-white text-sm font-body font-500">Emeka K.</p>
+              <p class="text-white/30 text-xs">Ikeja</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTACT SECTION -->
+  <section id="contact" class="py-16 sm:py-24" style="background: rgba(255,255,255,0.01);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="text-center mb-12 animate-on-scroll">
+        <p class="text-brand-cyan text-xs font-body tracking-widest uppercase mb-3">Find Us</p>
+        <h2 class="font-display font-800 text-3xl sm:text-4xl text-white">Visit Our <span class="gradient-text">Store</span></h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-on-scroll">
+        <!-- Address -->
+        <div class="rounded-2xl p-6 border border-white/5 hover:border-brand-cyan/20 transition" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-brand-cyan/10 flex items-center justify-center mb-4">
+            <i class="ti ti-map-pin text-brand-cyan text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Store Address</h3>
+          <p class="text-white/50 font-body text-sm leading-relaxed">8 Oshitelu Street,<br />Computer Village,<br />Ikeja, Lagos State.</p>
+          <a href="https://maps.google.com/?q=8+Oshitelu+Street+Computer+Village+Ikeja+Lagos" target="_blank" class="mt-4 inline-flex items-center gap-1 text-brand-cyan text-xs font-body hover:underline">
+            Get Directions <i class="ti ti-external-link text-xs"></i>
+          </a>
+        </div>
+        <!-- Phone -->
+        <div class="rounded-2xl p-6 border border-white/5 hover:border-green-500/20 transition" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-green-500/10 flex items-center justify-center mb-4">
+            <i class="ti ti-phone text-green-400 text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-2">Call / WhatsApp</h3>
+          <p class="text-white/50 font-body text-sm mb-1">Phone & WhatsApp:</p>
+          <a href="tel:08032052099" class="text-green-400 font-display font-700 text-lg hover:text-white transition">08032052099</a>
+          <div class="mt-4 flex gap-3">
+            <a href="tel:08032052099" class="flex-1 btn-cyan text-center text-xs font-body font-600 py-2.5 rounded-xl">Call Now</a>
+            <a href="https://wa.me/2348032052099" target="_blank" class="flex-1 text-center text-xs font-body font-600 py-2.5 rounded-xl border border-green-500/30 text-green-400 hover:bg-green-500/10 transition">WhatsApp</a>
+          </div>
+        </div>
+        <!-- Hours -->
+        <div class="rounded-2xl p-6 border border-white/5 hover:border-yellow-500/20 transition" style="background: rgba(255,255,255,0.02);">
+          <div class="w-12 h-12 rounded-xl bg-yellow-500/10 flex items-center justify-center mb-4">
+            <i class="ti ti-clock text-yellow-400 text-xl"></i>
+          </div>
+          <h3 class="font-display font-700 text-white text-base mb-3">Opening Hours</h3>
+          <div class="space-y-2">
+            <div class="flex justify-between text-sm font-body">
+              <span class="text-white/40">Monday – Friday</span>
+              <span class="text-white/70">8:00am – 7:00pm</span>
+            </div>
+            <div class="flex justify-between text-sm font-body">
+              <span class="text-white/40">Saturday</span>
+              <span class="text-white/70">9:00am – 6:00pm</span>
+            </div>
+            <div class="flex justify-between text-sm font-body">
+              <span class="text-white/40">Sunday</span>
+              <span class="text-yellow-400">Closed</span>
+            </div>
+          </div>
+          <div class="mt-4 flex items-center gap-2">
+            <span class="w-2 h-2 bg-green-400 rounded-full animate-pulse"></span>
+            <span class="text-green-400 text-xs font-body">Open Now</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="border-t border-white/5 pt-16 pb-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <!-- Brand -->
+        <div class="lg:col-span-2">
+          <a href="#" class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-brand-cyan flex items-center justify-center">
+              <i class="ti ti-device-mobile text-brand-black text-lg"></i>
+            </div>
+            <div>
+              <p class="font-display font-800 text-base text-white leading-none">ALL DEVICES STORE</p>
+              <p class="text-brand-cyan text-xs font-body">Computer Village, Ikeja Lagos</p>
+            </div>
+          </a>
+          <p class="text-white/40 font-body text-sm leading-relaxed mb-5 max-w-xs">
+            Lagos's most trusted phone store. Premium devices, unbeatable prices, and genuine after-sales support since 2016.
+          </p>
+          <div class="flex gap-3">
+            <a href="https://wa.me/2348032052099" class="w-9 h-9 rounded-xl border border-white/10 hover:border-brand-cyan/40 flex items-center justify-center text-white/40 hover:text-brand-cyan transition">
+              <i class="ti ti-brand-whatsapp text-base"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-xl border border-white/10 hover:border-brand-cyan/40 flex items-center justify-center text-white/40 hover:text-brand-cyan transition">
+              <i class="ti ti-brand-instagram text-base"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-xl border border-white/10 hover:border-brand-cyan/40 flex items-center justify-center text-white/40 hover:text-brand-cyan transition">
+              <i class="ti ti-brand-facebook text-base"></i>
+            </a>
+            <a href="#" class="w-9 h-9 rounded-xl border border-white/10 hover:border-brand-cyan/40 flex items-center justify-center text-white/40 hover:text-brand-cyan transition">
+              <i class="ti ti-brand-tiktok text-base"></i>
+            </a>
+          </div>
+        </div>
+        <!-- Quick Links -->
+        <div>
+          <p class="font-display font-700 text-white text-sm mb-4">Quick Links</p>
+          <ul class="space-y-2.5">
+            <li><a href="#" class="text-white/40 hover:text-white text-sm font-body transition">Home</a></li>
+            <li><a href="#products" class="text-white/40 hover:text-white text-sm font-body transition">All Phones</a></li>
+            <li><a href="#categories" class="text-white/40 hover:text-white text-sm font-body transition">Categories</a></li>
+            <li><a href="#deals" class="text-white/40 hover:text-white text-sm font-body transition">Deals & Offers</a></li>
+            <li><a href="#contact" class="text-white/40 hover:text-white text-sm font-body transition">Contact Us</a></li>
+          </ul>
+        </div>
+        <!-- Contact Info -->
+        <div>
+          <p class="font-display font-700 text-white text-sm mb-4">Contact</p>
+          <ul class="space-y-3">
+            <li class="flex gap-2 text-sm font-body">
+              <i class="ti ti-map-pin text-brand-cyan mt-0.5 flex-shrink-0"></i>
+              <span class="text-white/40">8 Oshitelu Street, Computer Village, Ikeja, Lagos</span>
+            </li>
+            <li class="flex gap-2 text-sm font-body">
+              <i class="ti ti-phone text-brand-cyan flex-shrink-0"></i>
+              <a href="tel:08032052099" class="text-white/40 hover:text-white transition">08032052099</a>
+            </li>
+            <li class="flex gap-2 text-sm font-body">
+              <i class="ti ti-clock text-brand-cyan flex-shrink-0"></i>
+              <span class="text-white/40">Mon – Sat: 8am – 7pm</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="border-t border-white/5 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <p class="text-white/25 text-xs font-body">© 2025 All Devices Store. All rights reserved.</p>
+        <p class="text-white/25 text-xs font-body">8 Oshitelu Street, Computer Village, Ikeja Lagos · 08032052099</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile menu toggle
+    function toggleMenu() {
+      const menu = document.getElementById('mobileMenu');
+      menu.classList.toggle('open');
+    }
+
+    // Scroll animations
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry, i) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, i * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    document.querySelectorAll('.animate-on-scroll').forEach(el => observer.observe(el));
+
+    // Countdown timer
+    function startCountdown() {
+      const end = new Date();
+      end.setDate(end.getDate() + 5);
+      end.setHours(end.getHours() + 14, end.getMinutes() + 32, 0, 0);
+      function update() {
+        const now = new Date();
+        const diff = Math.max(0, end - now);
+        const days = Math.floor(diff / 86400000);
+        const hours = Math.floor((diff % 86400000) / 3600000);
+        const mins = Math.floor((diff % 3600000) / 60000);
+        const secs = Math.floor((diff % 60000) / 1000);
+        document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+        document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+        document.getElementById('cd-mins').textContent = String(mins).padStart(2, '0');
+        document.getElementById('cd-secs').textContent = String(secs).padStart(2, '0');
+      }
+      update();
+      setInterval(update, 1000);
+    }
+    startCountdown();
+
+    // Sticky nav shadow on scroll
+    window.addEventListener('scroll', () => {
+      const nav = document.querySelector('nav');
+      if (window.scrollY > 10) {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.08)';
+      } else {
+        nav.style.borderBottomColor = 'rgba(255,255,255,0.05)';
+      }
+    });
+  </script>
+</body>
+</html>

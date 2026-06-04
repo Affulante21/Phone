@@ -1,0 +1,654 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+<title>Order {{ order.order_number }} — Admin · All Device</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+
+<!-- Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+
+<!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+<!-- Tailwind CDN -->
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: {
+        head: ['Syne', 'sans-serif'],
+        body: ['DM Sans', 'sans-serif'],
+      },
+      colors: {
+        bg:       '#080910',
+        bg2:      '#0e1017',
+        card:     '#121520',
+        elevated: '#181c2a',
+        accent:   '#2563eb',
+        accentH:  '#1d4ed8',
+        txt:      '#eef2f8',
+        txt2:     '#94a3b8',
+        txt3:     '#4a5568',
+      },
+      borderColor: {
+        base: 'rgba(255,255,255,0.07)',
+      },
+      boxShadow: {
+        accent: '0 3px 14px rgba(37,99,235,0.35)',
+        card:   '0 4px 24px rgba(0,0,0,0.35)',
+      },
+    }
+  }
+}
+</script>
+
+<style>
+  /* ── CSS vars for things Tailwind can't easily do inline ── */
+  :root {
+    --sidebar-w: 240px;
+    --topbar-h:  56px;
+    --bnav-h:    62px;
+    --border:    rgba(255,255,255,0.07);
+    --accent-glow: rgba(37,99,235,0.35);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'DM Sans', sans-serif; background: #080910; color: #eef2f8; overflow-x: hidden; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: #080910; }
+  ::-webkit-scrollbar-thumb { background: #181c2a; border-radius: 3px; }
+
+  /* ── Top gradient rule on cards ── */
+  .card-glow::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(37,99,235,0.32), transparent);
+    border-radius: inherit;
+  }
+
+  /* ── Sidebar ── */
+  .sidebar {
+    width: var(--sidebar-w);
+    background: #0e1017;
+    border-right: 1px solid var(--border);
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  }
+  .sidebar-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.6);
+    backdrop-filter: blur(3px);
+    z-index: 190;
+    opacity: 0;
+    transition: opacity 0.28s;
+    pointer-events: none;
+  }
+  .sidebar-overlay.open { opacity: 1; pointer-events: auto; }
+
+  .sidebar-link {
+    display: flex; align-items: center; gap: 0.65rem;
+    padding: 0.52rem 0.65rem;
+    border-radius: 9px;
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 0.8rem; font-weight: 500;
+    margin-bottom: 2px;
+    transition: all 0.16s;
+    border: 1px solid transparent;
+    white-space: nowrap;
+  }
+  .sidebar-link i { font-size: 0.9rem; width: 17px; text-align: center; flex-shrink: 0; }
+  .sidebar-link:hover, .sidebar-link.active {
+    background: rgba(37,99,235,0.1);
+    color: #eef2f8;
+    border-color: rgba(37,99,235,0.2);
+  }
+  .sidebar-link.active { color: #60a5fa; }
+
+  .account-dropdown { display: none; }
+  .account-group:hover .account-dropdown,
+  .account-group:focus-within .account-dropdown { display: block; }
+  .account-group:hover .chevron { transform: rotate(180deg); }
+  .chevron { transition: transform 0.2s; }
+
+  /* ── Topbar ── */
+  .topbar {
+    height: var(--topbar-h);
+    background: rgba(8,9,16,0.96);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    display: flex; align-items: center;
+    padding: 0 1.1rem;
+    gap: 0.8rem;
+    margin-left: var(--sidebar-w);
+  }
+
+  /* ── Bottom Nav ── */
+  .bottom-nav {
+    display: none;
+    position: fixed; bottom: 0; left: 0; right: 0;
+    z-index: 150;
+    background: rgba(14,16,23,0.97);
+    backdrop-filter: blur(16px);
+    border-top: 1px solid var(--border);
+    height: var(--bnav-h);
+    padding: 0 0.2rem;
+    align-items: stretch;
+    justify-content: space-around;
+  }
+  .bnav-item {
+    flex: 1; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 0.16rem;
+    text-decoration: none; color: #4a5568;
+    font-size: 0.58rem; font-weight: 600;
+    padding: 0.3rem 0.15rem;
+    border-radius: 10px;
+    transition: all 0.16s;
+    position: relative;
+  }
+  .bnav-item i { font-size: 1.1rem; }
+  .bnav-item:hover, .bnav-item.active { color: #60a5fa; background: rgba(37,99,235,0.08); }
+  .bnav-badge {
+    position: absolute; top: 4px; right: calc(50% - 18px);
+    background: #ef4444; color: #fff;
+    font-size: 0.5rem; font-weight: 800;
+    min-width: 15px; height: 15px;
+    padding: 0 3px; border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ── Status badges ── */
+  .badge-pending    { background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.2); }
+  .badge-confirmed  { background:rgba(37,99,235,0.12);  color:#60a5fa; border:1px solid rgba(37,99,235,0.2); }
+  .badge-processing { background:rgba(139,92,246,0.12); color:#a78bfa; border:1px solid rgba(139,92,246,0.2); }
+  .badge-shipped    { background:rgba(6,182,212,0.12);  color:#22d3ee; border:1px solid rgba(6,182,212,0.2); }
+  .badge-delivered  { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.2); }
+  .badge-cancelled  { background:rgba(239,68,68,0.12);  color:#f87171; border:1px solid rgba(239,68,68,0.2); }
+
+  /* ── Map ── */
+  #order-map { height: 220px; border-radius: 10px; border: 1px solid var(--border); overflow: hidden; }
+
+  /* ── Select styling ── */
+  .status-select {
+    width: 100%;
+    background: #181c2a;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    color: #eef2f8;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.82rem;
+    padding: 0.55rem 0.85rem;
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.18s;
+    appearance: auto;
+  }
+  .status-select:focus { border-color: rgba(37,99,235,0.5); }
+  .status-select option { background: #181c2a; }
+
+  /* ── Responsive ── */
+  @media (max-width: 1024px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); box-shadow: 6px 0 40px rgba(0,0,0,0.55); }
+    .topbar { margin-left: 0; }
+    .main-wrap { margin-left: 0 !important; }
+    .sidebar-toggle { display: flex !important; }
+    .topbar-brand { display: flex !important; }
+    .topbar-title-desktop { display: none !important; }
+    .bottom-nav { display: flex; }
+    .page-body { padding-bottom: calc(var(--bnav-h) + 1.2rem) !important; }
+  }
+  @media (max-width: 768px) {
+    #order-map { height: 180px; }
+    .od-grid { grid-template-columns: 1fr !important; }
+    .od-sidebar { order: -1; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+  }
+  @media (max-width: 480px) {
+    .info-row-inner { flex-direction: column; gap: 0.2rem; }
+    .info-val-right { text-align: left !important; }
+    .stat-grid { grid-template-columns: repeat(2, 1fr) !important; }
+    #order-map { height: 160px; }
+  }
+  @media (max-width: 360px) {
+    .bnav-item { font-size: 0.52rem; }
+  }
+</style>
+</head>
+<body class="bg-bg text-txt">
+
+<!-- ══ Sidebar Overlay ══ -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ══════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════ -->
+<aside class="sidebar" id="sidebar">
+
+  <a href="{% url 'home' %}" class="flex items-center gap-2 px-5 py-5 border-b border-white/[0.07] no-underline flex-shrink-0">
+    <div class="w-8 h-8 bg-accent/15 border border-accent/25 rounded-[9px] flex items-center justify-center text-accent text-sm flex-shrink-0">
+      <i class="bi bi-phone-fill"></i>
+    </div>
+    <span class="font-head font-extrabold text-[1rem] text-txt">All Device<span class="text-accent">.</span></span>
+  </a>
+
+  <!-- Main -->
+  <div class="px-3 pt-4 pb-1">
+    <div class="text-[0.57rem] font-bold tracking-[0.12em] uppercase text-txt3 px-2 mb-2">Main</div>
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link">
+      <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+    </a>
+    <a href="{% url 'admin_orders' %}" class="sidebar-link active">
+      <i class="bi bi-bag-check"></i><span>Orders</span>
+      {% if pending_orders %}<span class="ml-auto bg-accent/15 text-[#60a5fa] text-[0.58rem] font-bold px-2 py-0.5 rounded-full">{{ pending_orders }}</span>{% endif %}
+    </a>
+    {% endif %}
+    <a href="{% url 'product_list' %}" class="sidebar-link">
+      <i class="bi bi-grid"></i><span>Products</span>
+    </a>
+    {% if request.user.is_staff %}
+    <a href="{% url 'product_upload' %}" class="sidebar-link">
+      <i class="bi bi-plus-circle"></i><span>Add Product</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Management -->
+  <div class="px-3 pt-3 pb-1">
+    <div class="text-[0.57rem] font-bold tracking-[0.12em] uppercase text-txt3 px-2 mb-2">Management</div>
+    <a href="{% url 'track_order' %}" class="sidebar-link">
+      <i class="bi bi-truck"></i><span>Track Orders</span>
+    </a>
+  </div>
+
+  <!-- Store -->
+  <div class="px-3 pt-3 pb-1">
+    <div class="text-[0.57rem] font-bold tracking-[0.12em] uppercase text-txt3 px-2 mb-2">Store</div>
+    <a href="{% url 'cart' %}" class="sidebar-link">
+      <i class="bi bi-bag"></i><span>Cart</span>
+    </a>
+  </div>
+
+  <!-- Account -->
+  <div class="px-3 pt-3 pb-1">
+    <div class="text-[0.57rem] font-bold tracking-[0.12em] uppercase text-txt3 px-2 mb-2">Account</div>
+    <div class="account-group">
+      <a href="#" class="sidebar-link" onclick="return false;">
+        <i class="bi bi-person-circle"></i><span>Account</span>
+        <i class="bi bi-chevron-down chevron ml-auto text-[0.65rem]"></i>
+      </a>
+      <div class="account-dropdown ml-3 pl-2 border-l border-white/[0.07]">
+        {% if not request.user.is_authenticated %}
+        <a href="{% url 'signin' %}" class="sidebar-link"><i class="bi bi-box-arrow-in-right"></i><span>Sign In</span></a>
+        <a href="{% url 'signup' %}" class="sidebar-link"><i class="bi bi-person-plus"></i><span>Sign Up</span></a>
+        {% else %}
+        <a href="{% url 'logout' %}" class="sidebar-link"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-auto px-4 py-3 border-t border-white/[0.07] text-[0.68rem] text-txt3 text-center flex-shrink-0">
+    All Device Store &copy; 2025
+  </div>
+</aside>
+
+<!-- ══════════════════════════════════════════
+     WRAPPER (offset by sidebar on desktop)
+══════════════════════════════════════════ -->
+<div class="main-wrap" style="margin-left: var(--sidebar-w);">
+
+  <!-- ══ TOP BAR ══ -->
+  <header class="topbar justify-between">
+    <div class="flex items-center gap-2 min-w-0">
+      <!-- Hamburger — shown on ≤1024px -->
+      <button class="sidebar-toggle hidden items-center justify-center w-[34px] h-[34px] bg-elevated border border-white/[0.07] rounded-[8px] text-txt2 text-lg cursor-pointer hover:border-accent/40 hover:text-txt transition-all"
+              onclick="openSidebar()" aria-label="Menu">
+        <i class="bi bi-list"></i>
+      </button>
+      <!-- Brand — shown on ≤1024px -->
+      <a href="{% url 'home' %}" class="topbar-brand hidden font-head font-extrabold text-[0.95rem] text-txt no-underline whitespace-nowrap">
+        All Device<span class="text-accent">.</span>
+      </a>
+      <!-- Page title — desktop -->
+      <div class="topbar-title-desktop flex items-center gap-2 font-head font-bold text-[0.88rem] text-txt">
+        <i class="bi bi-bag-check text-accent text-sm"></i>
+        <span>Order Detail</span>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+      <a href="{% url 'admin_orders' %}"
+         class="flex items-center gap-1.5 bg-elevated border border-white/[0.07] rounded-[9px] px-3 h-9 text-txt2 text-[0.78rem] font-semibold no-underline hover:border-accent/40 hover:text-txt transition-all">
+        <i class="bi bi-bag-check text-sm"></i>
+        <span class="hidden sm:inline">All Orders</span>
+      </a>
+      {% if request.user.is_staff %}
+      <a href="{% url 'admin_dashboard' %}"
+         class="flex items-center gap-1.5 bg-accent rounded-[9px] px-3 h-9 text-white text-[0.78rem] font-bold no-underline hover:bg-accentH transition-all shadow-accent">
+        <i class="bi bi-speedometer2 text-sm"></i>
+        <span class="hidden sm:inline">Dashboard</span>
+      </a>
+      {% endif %}
+    </div>
+  </header>
+
+  <!-- ══ PAGE BODY ══ -->
+  <main class="page-body px-4 sm:px-5 lg:px-6 py-5 pb-8">
+
+    <!-- Django flash messages -->
+    {% for msg in messages %}
+    <div class="flex items-center gap-2.5 px-4 py-3 rounded-[10px] text-[0.78rem] font-semibold mb-4
+      {% if 'error' in msg.tags %}bg-red-500/10 border border-red-500/20 text-red-400
+      {% else %}bg-emerald-500/10 border border-emerald-500/20 text-emerald-400{% endif %}">
+      <i class="bi bi-{% if 'error' in msg.tags %}exclamation-circle{% else %}check-circle{% endif %}"></i>
+      {{ msg }}
+    </div>
+    {% endfor %}
+
+    <!-- ── Page header ── -->
+    <div class="flex items-start gap-3 flex-wrap mb-5">
+      <a href="{% url 'admin_orders' %}"
+         class="w-9 h-9 mt-0.5 bg-elevated border border-white/[0.07] rounded-[10px] text-txt2 flex items-center justify-center no-underline text-sm flex-shrink-0 hover:border-accent/40 hover:text-txt transition-all">
+        <i class="bi bi-arrow-left"></i>
+      </a>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="font-head font-extrabold text-[1.25rem] sm:text-[1.4rem] text-txt leading-tight">
+            Order {{ order.order_number }}
+          </h1>
+          <span class="badge-{{ order.status }} inline-flex items-center gap-1.5 text-[0.66rem] font-bold px-3 py-1 rounded-full">
+            <span class="w-1.5 h-1.5 rounded-full bg-current inline-block"></span>
+            {{ order.get_status_display }}
+          </span>
+        </div>
+        <p class="text-[0.71rem] text-txt3 mt-0.5">
+          <i class="bi bi-clock mr-1"></i>{{ order.order_date|date:"F d, Y · H:i" }}
+        </p>
+      </div>
+    </div>
+
+    <!-- ── Quick stat strip ── -->
+    <div class="stat-grid grid gap-2.5 mb-5" style="grid-template-columns: repeat(4,1fr);">
+      <div class="bg-elevated border border-white/[0.07] rounded-[10px] p-3">
+        <div class="text-[0.58rem] font-bold uppercase tracking-wider text-txt3 mb-1">Items</div>
+        <div class="font-head font-extrabold text-[1.05rem] text-[#60a5fa]">{{ order.item_count }}</div>
+      </div>
+      <div class="bg-elevated border border-white/[0.07] rounded-[10px] p-3">
+        <div class="text-[0.58rem] font-bold uppercase tracking-wider text-txt3 mb-1">Total</div>
+        <div class="font-head font-extrabold text-[1.05rem] text-txt">₦{{ order.total_amount }}</div>
+      </div>
+      <div class="bg-elevated border border-white/[0.07] rounded-[10px] p-3">
+        <div class="text-[0.58rem] font-bold uppercase tracking-wider text-txt3 mb-1">Payment</div>
+        <div class="font-semibold text-[0.78rem] text-txt leading-tight mt-0.5">{{ order.get_payment_method_display }}</div>
+      </div>
+      <div class="bg-elevated border border-white/[0.07] rounded-[10px] p-3">
+        <div class="text-[0.58rem] font-bold uppercase tracking-wider text-txt3 mb-1">Status</div>
+        <div class="font-semibold text-[0.78rem] text-txt leading-tight mt-0.5">{{ order.get_status_display }}</div>
+      </div>
+    </div>
+
+    <!-- ── Main 2-col grid ── -->
+    <div class="od-grid grid gap-4" style="grid-template-columns: 1fr 300px;">
+
+      <!-- LEFT: main content -->
+      <div>
+
+        <!-- Order Items card -->
+        <div class="card-glow relative bg-card border border-white/[0.07] rounded-[14px] overflow-hidden mb-4">
+          <div class="flex items-center gap-2.5 px-5 py-3.5 border-b border-white/[0.07] bg-elevated">
+            <div class="w-7 h-7 bg-accent/12 border border-accent/20 rounded-[8px] flex items-center justify-center text-[#60a5fa] text-[0.78rem] flex-shrink-0">
+              <i class="bi bi-bag"></i>
+            </div>
+            <span class="font-head font-bold text-[0.82rem] text-txt">Order Items</span>
+          </div>
+          <div class="p-5">
+            {% for item in order.items.all %}
+            <div class="flex items-center gap-3 py-3 border-b border-white/[0.07] last:border-0 last:pb-0">
+              {% if item.product and item.product.primary_image %}
+                <img src="{{ item.product.primary_image.image.url }}"
+                     class="w-12 h-12 sm:w-14 sm:h-14 object-cover rounded-[10px] border border-white/[0.07] flex-shrink-0 bg-elevated"
+                     alt="{{ item.product.name }}"/>
+              {% else %}
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-[10px] border border-white/[0.07] bg-elevated flex items-center justify-center text-txt3 text-lg flex-shrink-0">
+                  <i class="bi bi-image"></i>
+                </div>
+              {% endif %}
+              <div class="flex-1 min-w-0">
+                <div class="text-[0.8rem] font-semibold text-txt truncate">{{ item.product.name|default:"Deleted Product" }}</div>
+                <div class="text-[0.68rem] text-txt3 mt-0.5">Qty: {{ item.quantity }} &times; ₦{{ item.price }}</div>
+              </div>
+              <div class="text-[0.85rem] font-bold text-txt flex-shrink-0">₦{{ item.subtotal }}</div>
+            </div>
+            {% empty %}
+            <p class="text-[0.8rem] text-txt3 text-center py-6">No items found.</p>
+            {% endfor %}
+            <div class="flex justify-between items-center pt-3.5 mt-1 border-t border-white/[0.07]">
+              <span class="text-[0.78rem] font-bold text-txt2">Order Total</span>
+              <span class="font-head font-extrabold text-[1.05rem] text-txt">₦{{ order.total_amount }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Customer Information card -->
+        <div class="card-glow relative bg-card border border-white/[0.07] rounded-[14px] overflow-hidden mb-4">
+          <div class="flex items-center gap-2.5 px-5 py-3.5 border-b border-white/[0.07] bg-elevated">
+            <div class="w-7 h-7 bg-accent/12 border border-accent/20 rounded-[8px] flex items-center justify-center text-[#60a5fa] text-[0.78rem] flex-shrink-0">
+              <i class="bi bi-person"></i>
+            </div>
+            <span class="font-head font-bold text-[0.82rem] text-txt">Customer Information</span>
+          </div>
+          <div class="p-5 space-y-0">
+            {% for label, val, strong in customer_rows %}
+            {% empty %}{% endfor %}
+            <!-- Name -->
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07] first:pt-0 last:border-0 last:pb-0">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0 pt-px">Name</span>
+              <span class="info-val-right text-[0.78rem] text-txt font-semibold text-right break-all">{{ order.customer_name }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0 pt-px">Email</span>
+              <span class="info-val-right text-[0.78rem] text-txt2 text-right break-all">{{ order.customer_email }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0 pt-px">Phone</span>
+              <span class="info-val-right text-[0.78rem] text-txt2 text-right">{{ order.customer_phone }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0 pt-px">Payment</span>
+              <span class="info-val-right text-[0.78rem] text-txt font-semibold text-right">{{ order.get_payment_method_display }}</span>
+            </div>
+            {% if order.notes %}
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0 pt-px">Notes</span>
+              <span class="info-val-right text-[0.78rem] text-txt2 text-right">{{ order.notes }}</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+        <!-- Delivery Location card -->
+        <div class="card-glow relative bg-card border border-white/[0.07] rounded-[14px] overflow-hidden mb-4">
+          <div class="flex items-center gap-2.5 px-5 py-3.5 border-b border-white/[0.07] bg-elevated">
+            <div class="w-7 h-7 bg-accent/12 border border-accent/20 rounded-[8px] flex items-center justify-center text-[#60a5fa] text-[0.78rem] flex-shrink-0">
+              <i class="bi bi-geo-alt"></i>
+            </div>
+            <span class="font-head font-bold text-[0.82rem] text-txt">Delivery Location</span>
+          </div>
+          <div class="p-5">
+            {% if order.location_label %}
+            <span class="inline-flex items-center gap-1.5 text-[0.67rem] text-txt3 bg-elevated border border-white/[0.07] px-2.5 py-1 rounded-full mb-3">
+              <i class="bi bi-pin-angle"></i>{{ order.location_label }}
+            </span>
+            {% endif %}
+            <div class="text-[0.8rem] text-txt2 leading-relaxed mb-3">
+              <span class="text-txt font-semibold block">{{ order.address }}</span>
+              {{ order.city }}{% if order.state %}, {{ order.state }}{% endif %} {{ order.postal_code }}<br/>
+              {{ order.country }}
+            </div>
+            {% if order.latitude and order.longitude %}
+            <span class="inline-flex items-center gap-1.5 text-[0.68rem] text-[#60a5fa] bg-accent/8 border border-accent/15 px-2.5 py-1 rounded-full mb-3">
+              <i class="bi bi-crosshair"></i>
+              {{ order.latitude|floatformat:6 }}, {{ order.longitude|floatformat:6 }}
+            </span>
+            <div id="order-map" class="mt-2"></div>
+            {% endif %}
+            {% if order.preferred_delivery_date %}
+            <div class="flex items-center gap-2 text-[0.72rem] text-emerald-400 mt-3 bg-emerald-500/5 border border-emerald-500/15 px-3 py-2 rounded-[9px]">
+              <i class="bi bi-calendar-check"></i>
+              Preferred delivery: <strong>{{ order.preferred_delivery_date|date:"F d, Y" }}</strong>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+
+      </div><!-- /left col -->
+
+      <!-- RIGHT: sidebar -->
+      <div class="od-sidebar">
+
+        <!-- Update Status card -->
+        <div class="card-glow relative bg-card border border-white/[0.07] rounded-[14px] overflow-hidden mb-4">
+          <div class="flex items-center gap-2.5 px-5 py-3.5 border-b border-white/[0.07] bg-elevated">
+            <div class="w-7 h-7 bg-accent/12 border border-accent/20 rounded-[8px] flex items-center justify-center text-[#60a5fa] text-[0.78rem] flex-shrink-0">
+              <i class="bi bi-arrow-repeat"></i>
+            </div>
+            <span class="font-head font-bold text-[0.82rem] text-txt">Update Status</span>
+          </div>
+          <div class="p-5">
+            <form method="post">
+              {% csrf_token %}
+              <select class="status-select mb-3" name="status">
+                {% for value, label in order.STATUS_CHOICES %}
+                <option value="{{ value }}" {% if order.status == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+              </select>
+              <button type="submit"
+                      class="w-full bg-accent hover:bg-accentH text-white font-bold text-[0.82rem] py-2.5 rounded-[9px] flex items-center justify-center gap-2 transition-all cursor-pointer border-none"
+                      style="box-shadow: 0 3px 14px rgba(37,99,235,0.35);">
+                <i class="bi bi-check-circle"></i> Update Status
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Order Summary card -->
+        <div class="card-glow relative bg-card border border-white/[0.07] rounded-[14px] overflow-hidden mb-4">
+          <div class="flex items-center gap-2.5 px-5 py-3.5 border-b border-white/[0.07] bg-elevated">
+            <div class="w-7 h-7 bg-accent/12 border border-accent/20 rounded-[8px] flex items-center justify-center text-[#60a5fa] text-[0.78rem] flex-shrink-0">
+              <i class="bi bi-receipt"></i>
+            </div>
+            <span class="font-head font-bold text-[0.82rem] text-txt">Order Summary</span>
+          </div>
+          <div class="p-5 space-y-0">
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07] first:pt-0">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0">Order #</span>
+              <span class="info-val-right text-[0.78rem] text-[#60a5fa] font-bold text-right">{{ order.order_number }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0">Items</span>
+              <span class="info-val-right text-[0.78rem] text-txt font-semibold text-right">{{ order.item_count }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0">Total</span>
+              <span class="info-val-right text-[0.78rem] text-txt font-bold text-right">₦{{ order.total_amount }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5 border-b border-white/[0.07]">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0">Placed</span>
+              <span class="info-val-right text-[0.78rem] text-txt2 text-right">{{ order.order_date|date:"d M Y" }}</span>
+            </div>
+            <div class="info-row-inner flex justify-between items-start gap-4 py-2.5">
+              <span class="text-[0.67rem] text-txt3 font-bold uppercase tracking-wider flex-shrink-0">Status</span>
+              <span class="badge-{{ order.status }} inline-flex items-center gap-1.5 text-[0.62rem] font-bold px-2.5 py-1 rounded-full">
+                <span class="w-1.5 h-1.5 rounded-full bg-current inline-block flex-shrink-0"></span>
+                {{ order.get_status_display }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /right col -->
+    </div><!-- /od-grid -->
+  </main>
+</div><!-- /main-wrap -->
+
+<!-- ══ BOTTOM NAV ══ -->
+<nav class="bottom-nav" id="bottomNav">
+  <a href="{% url 'product_list' %}" class="bnav-item"><i class="bi bi-grid"></i><span>Products</span></a>
+  <a href="{% url 'track_order' %}" class="bnav-item"><i class="bi bi-truck"></i><span>Track</span></a>
+  <a href="{% url 'cart' %}" class="bnav-item"><i class="bi bi-bag"></i><span>Cart</span></a>
+  {% if request.user.is_authenticated %}
+  <a href="{% url 'logout' %}" class="bnav-item"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+  {% else %}
+  <a href="{% url 'signin' %}" class="bnav-item"><i class="bi bi-person-circle"></i><span>Account</span></a>
+  {% endif %}
+  {% if request.user.is_staff %}
+  <a href="{% url 'admin_dashboard' %}" class="bnav-item">
+    <i class="bi bi-speedometer2"></i><span>Dash</span>
+    {% if pending_orders %}<span class="bnav-badge">{{ pending_orders }}</span>{% endif %}
+  </a>
+  <a href="{% url 'admin_orders' %}" class="bnav-item active"><i class="bi bi-bag-check"></i><span>Orders</span></a>
+  {% endif %}
+</nav>
+
+<!-- ══ SCRIPTS ══ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+{% if order.latitude and order.longitude %}
+<script>
+(function() {
+  const lat = {{ order.latitude }};
+  const lng = {{ order.longitude }};
+  const map = L.map('order-map', { zoomControl: true, scrollWheelZoom: false }).setView([lat, lng], 14);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors', maxZoom: 19
+  }).addTo(map);
+  const icon = L.divIcon({
+    html: `<div style="width:28px;height:28px;background:rgba(37,99,235,0.9);border:2.5px solid #60a5fa;border-radius:50% 50% 50% 0;transform:rotate(-45deg);box-shadow:0 4px 14px rgba(37,99,235,0.6);"></div>`,
+    iconSize: [28, 28], iconAnchor: [14, 28], className: ''
+  });
+  L.marker([lat, lng], { icon }).addTo(map)
+    .bindPopup(`<div style="font-family:'DM Sans',sans-serif;font-size:12px;line-height:1.5;min-width:130px;"><strong>{{ order.customer_name }}</strong><br/><span style="color:#64748b;">{{ order.city }}{% if order.state %}, {{ order.state }}{% endif %}, {{ order.country }}</span></div>`)
+    .openPopup();
+})();
+</script>
+{% endif %}
+
+<script>
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  const ov = document.getElementById('sidebarOverlay');
+  ov.style.display = 'block';
+  requestAnimationFrame(() => ov.classList.add('open'));
+  document.body.style.overflow = 'hidden';
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  const ov = document.getElementById('sidebarOverlay');
+  ov.classList.remove('open');
+  document.body.style.overflow = '';
+  setTimeout(() => { ov.style.display = 'none'; }, 300);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+</script>
+</body>
+</html>

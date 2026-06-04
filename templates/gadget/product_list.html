@@ -1,0 +1,365 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>All Devices Store — Shop Phones & Accessories</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { background: #060810; font-family: 'Outfit', sans-serif; color: #fff; }
+    .font-display { font-family: 'Syne', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #00D4FF, #0099CC);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .card-hover {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,212,255,0.12);
+    }
+    .btn-cyan {
+      background: #00D4FF;
+      color: #03070F;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 10px 22px;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: opacity 0.2s;
+      text-decoration: none;
+    }
+    .btn-cyan:hover { opacity: 0.85; }
+    .filter-btn {
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 10px;
+      padding: 7px 16px;
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+    }
+    .filter-btn:hover, .filter-btn.active {
+      border-color: #00D4FF;
+      color: #00D4FF;
+      background: rgba(0,212,255,0.06);
+    }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 3px 8px;
+      letter-spacing: 0.04em;
+    }
+    .badge-new { background: rgba(0,212,255,0.15); color: #00D4FF; }
+    .badge-sale { background: rgba(239,68,68,0.15); color: #f87171; }
+    .badge-limited { background: rgba(251,146,60,0.15); color: #fb923c; }
+    .badge-refurb { background: rgba(167,139,250,0.15); color: #a78bfa; }
+    input[type="text"], select {
+      background: #0F1228;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #fff;
+      padding: 10px 14px;
+      font-size: 14px;
+      outline: none;
+      font-family: 'Outfit', sans-serif;
+    }
+    input[type="text"]:focus, select:focus {
+      border-color: #00D4FF;
+    }
+    select option { background: #0F1228; }
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #060810; }
+    ::-webkit-scrollbar-thumb { background: #1A1F3A; border-radius: 3px; }
+  </style>
+</head>
+<body class="grid-pattern min-h-screen">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="sticky top-0 z-50 border-b border-white/5" style="background: rgba(6,8,16,0.95); backdrop-filter: blur(12px);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="font-display font-800 text-xl gradient-text">ALL DEVICES</a>
+      <form method="GET" class="hidden md:flex items-center gap-2 flex-1 max-w-md mx-8">
+        <div class="relative flex-1">
+          <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-white/30 text-lg"></i>
+          <input type="text" name="q" value="{{ search_query }}" placeholder="Search phones, brands..." class="w-full pl-9"/>
+        </div>
+        <button type="submit" class="btn-cyan">Search</button>
+      </form>
+      <div class="flex items-center gap-4">
+        <a href="tel:08032052099" class="hidden sm:flex items-center gap-2 text-sm text-white/60 hover:text-white transition">
+          <i class="ti ti-phone text-cyan-400"></i> 08032052099
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ===== PAGE HEADER ===== -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-6">
+    <h1 class="font-display font-800 text-3xl sm:text-4xl mb-2">
+      <span class="gradient-text">Shop</span> <span class="text-white">All Products</span>
+    </h1>
+    <p class="text-white/40 text-sm">{{ page_obj.paginator.count }} product{{ page_obj.paginator.count|pluralize }} available</p>
+  </div>
+
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20">
+    <div class="flex flex-col lg:flex-row gap-8">
+
+      <!-- ===== SIDEBAR FILTERS ===== -->
+      <aside class="lg:w-56 flex-shrink-0">
+        <div class="sticky top-20 space-y-6">
+
+          <!-- Mobile search -->
+          <form method="GET" class="md:hidden">
+            <div class="relative">
+              <i class="ti ti-search absolute left-3 top-1/2 -translate-y-1/2 text-white/30"></i>
+              <input type="text" name="q" value="{{ search_query }}" placeholder="Search..." class="w-full pl-9"/>
+            </div>
+          </form>
+
+          <!-- Categories -->
+          <div>
+            <p class="text-xs font-600 text-white/30 uppercase tracking-widest mb-3">Category</p>
+            <div class="space-y-1">
+              <a href="{% url 'gadget:product_list' %}" class="filter-btn block {% if not current_category %}active{% endif %}">
+                All Categories
+              </a>
+              {% for cat in categories %}
+              <a href="?category={{ cat.slug }}{% if request.GET.brand %}&brand={{ request.GET.brand }}{% endif %}"
+                 class="filter-btn block {% if current_category == cat.slug %}active{% endif %}">
+                {% if cat.icon %}<i class="ti {{ cat.icon }} mr-1"></i>{% endif %}
+                {{ cat.name }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Brands -->
+          <div>
+            <p class="text-xs font-600 text-white/30 uppercase tracking-widest mb-3">Brand</p>
+            <div class="space-y-1">
+              {% for brand in brands %}
+              <a href="?brand={{ brand.slug }}{% if current_category %}&category={{ current_category }}{% endif %}"
+                 class="filter-btn block {% if request.GET.brand == brand.slug %}active{% endif %}">
+                {{ brand.name }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Condition -->
+          <div>
+            <p class="text-xs font-600 text-white/30 uppercase tracking-widest mb-3">Condition</p>
+            <div class="space-y-1">
+              {% for value, label in product_conditions %}
+              <a href="?condition={{ value }}" class="filter-btn block {% if request.GET.condition == value %}active{% endif %}">
+                {{ label }}
+              </a>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Clear filters -->
+          {% if current_category or request.GET.brand or search_query %}
+          <a href="{% url 'gadget:product_list' %}" class="flex items-center gap-2 text-sm text-red-400 hover:text-red-300 transition">
+            <i class="ti ti-x"></i> Clear Filters
+          </a>
+          {% endif %}
+
+        </div>
+      </aside>
+
+      <!-- ===== MAIN CONTENT ===== -->
+      <div class="flex-1 min-w-0">
+
+        <!-- Sort bar -->
+        <div class="flex items-center justify-between mb-6 flex-wrap gap-3">
+          <div class="flex items-center gap-2 flex-wrap">
+            {% if current_category %}
+            <span class="badge badge-new">{{ current_category }}</span>
+            {% endif %}
+            {% if search_query %}
+            <span class="text-white/50 text-sm">Results for "<span class="text-white">{{ search_query }}</span>"</span>
+            {% endif %}
+          </div>
+          <form method="GET">
+            {% if current_category %}<input type="hidden" name="category" value="{{ current_category }}">{% endif %}
+            {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+            <select name="sort" onchange="this.form.submit()" class="text-sm">
+              <option value="-created_at" {% if request.GET.sort == '-created_at' %}selected{% endif %}>Newest First</option>
+              <option value="price_asc" {% if request.GET.sort == 'price_asc' %}selected{% endif %}>Price: Low to High</option>
+              <option value="price_desc" {% if request.GET.sort == 'price_desc' %}selected{% endif %}>Price: High to Low</option>
+            </select>
+          </form>
+        </div>
+
+        <!-- Featured strip -->
+        {% if featured and not search_query and not current_category %}
+        <div class="mb-10">
+          <div class="flex items-center gap-2 mb-4">
+            <span class="w-1 h-5 rounded-full" style="background:#00D4FF;"></span>
+            <h2 class="font-display font-700 text-lg text-white">Featured Picks</h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+            {% for product in featured %}
+            <a href="{% url 'gadget:product_detail' product.slug %}" class="group card-hover block rounded-2xl overflow-hidden border border-white/5"
+               style="background:#0A0E1C;">
+              <div class="relative overflow-hidden" style="aspect-ratio:1;">
+                {% if product.thumbnail %}
+                <img src="{{ product.thumbnail.url }}" alt="{{ product.name }}"
+                     class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center bg-white/5">
+                  <i class="ti ti-device-mobile text-white/20 text-4xl"></i>
+                </div>
+                {% endif %}
+                <div class="absolute top-2 left-2">
+                  <span class="badge badge-new">Featured</span>
+                </div>
+              </div>
+              <div class="p-3">
+                <p class="text-white text-sm font-500 truncate">{{ product.name }}</p>
+                <p class="text-cyan-400 font-display font-700 text-base mt-1">₦{{ product.price|floatformat:0 }}</p>
+              </div>
+            </a>
+            {% endfor %}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- Product Grid -->
+        {% if page_obj %}
+        <div class="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
+          {% for product in page_obj %}
+          <a href="{% url 'gadget:product_detail' product.slug %}"
+             class="group card-hover block rounded-2xl overflow-hidden border border-white/5 flex flex-col"
+             style="background:#0A0E1C;">
+
+            <!-- Image -->
+            <div class="relative overflow-hidden" style="aspect-ratio:4/3;">
+              {% if product.thumbnail %}
+              <img src="{{ product.thumbnail.url }}" alt="{{ product.name }}"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+              {% else %}
+              <div class="w-full h-full flex items-center justify-center" style="background:#0F1428;">
+                <i class="ti ti-device-mobile text-white/10 text-5xl"></i>
+              </div>
+              {% endif %}
+
+              <!-- Badges -->
+              <div class="absolute top-2 left-2 flex flex-col gap-1">
+                {% if product.is_new_arrival %}
+                <span class="badge badge-new">New</span>
+                {% endif %}
+                {% if product.is_discounted %}
+                <span class="badge badge-sale">-{{ product.discount_percentage }}%</span>
+                {% endif %}
+                {% if product.availability == 'limited' %}
+                <span class="badge badge-limited">Limited</span>
+                {% endif %}
+                {% if product.condition == 'refurbished' %}
+                <span class="badge badge-refurb">Refurb</span>
+                {% endif %}
+              </div>
+
+              <!-- Out of stock overlay -->
+              {% if product.availability == 'out_of_stock' %}
+              <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(6,8,16,0.7);">
+                <span class="text-white/60 text-xs font-600 uppercase tracking-widest">Out of Stock</span>
+              </div>
+              {% endif %}
+            </div>
+
+            <!-- Info -->
+            <div class="p-3 sm:p-4 flex flex-col flex-1">
+              {% if product.brand %}
+              <p class="text-white/30 text-xs mb-1">{{ product.brand.name }}</p>
+              {% endif %}
+              <p class="text-white text-sm sm:text-base font-500 leading-snug line-clamp-2 flex-1">{{ product.name }}</p>
+
+              <div class="mt-3 flex items-end justify-between gap-2">
+                <div>
+                  <p class="font-display font-700 text-base sm:text-lg" style="color:#00D4FF;">
+                    ₦{{ product.price|floatformat:0 }}
+                  </p>
+                  {% if product.is_discounted %}
+                  <p class="text-white/30 text-xs line-through">₦{{ product.old_price|floatformat:0 }}</p>
+                  {% endif %}
+                </div>
+                <span class="w-8 h-8 rounded-xl flex items-center justify-center flex-shrink-0 opacity-0 group-hover:opacity-100 transition-opacity"
+                      style="background:#00D4FF;">
+                  <i class="ti ti-arrow-right text-gray-900 text-sm"></i>
+                </span>
+              </div>
+            </div>
+          </a>
+          {% endfor %}
+        </div>
+
+        <!-- Pagination -->
+        {% if page_obj.has_other_pages %}
+        <div class="mt-12 flex items-center justify-center gap-2 flex-wrap">
+          {% if page_obj.has_previous %}
+          <a href="?page={{ page_obj.previous_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+             class="filter-btn flex items-center gap-1">
+            <i class="ti ti-chevron-left"></i> Prev
+          </a>
+          {% endif %}
+
+          {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+          <span class="btn-cyan" style="padding:8px 16px;">{{ num }}</span>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+          <a href="?page={{ num }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+             class="filter-btn">{{ num }}</a>
+          {% endif %}
+          {% endfor %}
+
+          {% if page_obj.has_next %}
+          <a href="?page={{ page_obj.next_page_number }}{% if current_category %}&category={{ current_category }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}"
+             class="filter-btn flex items-center gap-1">
+            Next <i class="ti ti-chevron-right"></i>
+          </a>
+          {% endif %}
+        </div>
+        {% endif %}
+
+        {% else %}
+        <!-- Empty state -->
+        <div class="flex flex-col items-center justify-center py-24 text-center">
+          <i class="ti ti-device-mobile-off text-white/10 text-7xl mb-4"></i>
+          <h3 class="font-display font-700 text-xl text-white/40 mb-2">No products found</h3>
+          <p class="text-white/20 text-sm mb-6">Try adjusting your filters or search term</p>
+          <a href="{% url 'gadget:product_list' %}" class="btn-cyan">View All Products</a>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer strip -->
+  <div class="border-t border-white/5 py-6 text-center">
+    <p class="text-white/20 text-xs">© 2025 All Devices Store · 8 Oshitelu Street, Computer Village, Ikeja · 08032052099</p>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,267 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+  <title>{% block title %}GadgetStore{% endblock %}</title>
+ 
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --gs-dark:    #0d0f14;
+      --gs-card:    #161b24;
+      --gs-border:  #252d3a;
+      --gs-accent:  #3b82f6;
+      --gs-accent2: #8b5cf6;
+      --gs-text:    #e2e8f0;
+      --gs-muted:   #64748b;
+      --gs-success: #10b981;
+      --gs-warning: #f59e0b;
+      --gs-danger:  #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      background: var(--gs-dark);
+      color: var(--gs-text);
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+    }
+    /* Navbar */
+    .gs-nav {
+      background: rgba(13,15,20,.95);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--gs-border);
+      position: sticky; top: 0; z-index: 1000;
+    }
+    .gs-logo { font-weight: 800; font-size: 1.4rem; letter-spacing: -.5px; }
+    .gs-logo span { color: var(--gs-accent); }
+    .nav-link { color: var(--gs-muted) !important; font-size: .9rem; transition: color .2s; }
+    .nav-link:hover, .nav-link.active { color: var(--gs-text) !important; }
+    .btn-accent {
+      background: linear-gradient(135deg, var(--gs-accent), var(--gs-accent2));
+      color: #fff; border: none; border-radius: 8px;
+      padding: .45rem 1.1rem; font-size: .88rem; font-weight: 600;
+      transition: opacity .2s, transform .15s;
+    }
+    .btn-accent:hover { opacity: .9; transform: translateY(-1px); color:#fff; }
+    /* Cards */
+    .gs-card {
+      background: var(--gs-card);
+      border: 1px solid var(--gs-border);
+      border-radius: 14px;
+      transition: border-color .2s, transform .2s;
+    }
+    .gs-card:hover { border-color: var(--gs-accent); transform: translateY(-2px); }
+    /* Product card */
+    .product-card .product-img-wrap {
+      height: 200px; overflow: hidden; border-radius: 12px 12px 0 0;
+      background: #1a2030;
+    }
+    .product-card .product-img-wrap img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform .3s;
+    }
+    .product-card:hover .product-img-wrap img { transform: scale(1.05); }
+    .badge-accent { background: var(--gs-accent); font-size: .72rem; }
+    .badge-sale   { background: var(--gs-danger);  font-size: .72rem; }
+    /* Forms */
+    .form-control, .form-select {
+      background: #1a2030 !important;
+      border: 1px solid var(--gs-border) !important;
+      color: var(--gs-text) !important;
+      border-radius: 8px;
+    }
+    .form-control:focus, .form-select:focus {
+      border-color: var(--gs-accent) !important;
+      box-shadow: 0 0 0 3px rgba(59,130,246,.15) !important;
+    }
+    .form-label { color: var(--gs-muted); font-size: .85rem; font-weight: 500; }
+    /* Alerts */
+    .alert { border-radius: 10px; border: 1px solid var(--gs-border); }
+    /* Footer */
+    footer { background: var(--gs-card); border-top: 1px solid var(--gs-border); }
+    /* Misc */
+    a { color: var(--gs-accent); text-decoration: none; }
+    a:hover { color: var(--gs-accent2); }
+    .text-muted { color: var(--gs-muted) !important; }
+    .section-title { font-weight: 700; font-size: 1.5rem; }
+    .divider { border-color: var(--gs-border); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--gs-dark); }
+    ::-webkit-scrollbar-thumb { background: var(--gs-border); border-radius: 3px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<!-- ── NAVBAR ── -->
+<nav class="sticky top-0 z-50 border-b border-white/[0.07] py-3 bg-[#080910]/95 backdrop-blur-md">
+  <div class="container mx-auto px-4">
+    <div class="flex items-center justify-between gap-4">
+
+      <!-- Logo -->
+      <a href="{% url 'home' %}" class="font-head font-extrabold text-xl tracking-tight text-white shrink-0">
+        All Device<span class="text-blue-500">.</span>
+      </a>
+
+      <!-- Desktop Search Bar -->
+      <form action="{% url 'product_list' %}" method="get" class="hidden md:block relative w-full max-w-[250px]">
+        <input type="text" name="q" value="{{ search_q }}"
+               placeholder="Search..."
+               class="w-full bg-white/5 border border-white/10 rounded-full text-white text-sm py-2 pl-3 pr-9 placeholder-slate-500 focus:border-blue-500/50 outline-none transition-all"/>
+        <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-blue-400">
+          <i class="bi bi-search"></i>
+        </button>
+      </form>
+
+      <!-- Desktop Nav -->
+      <div class="hidden md:flex items-center gap-1">
+        <a href="{% url 'product_list' %}" class="text-slate-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-all">Products</a>
+        <a href="{% url 'track_order' %}" class="text-slate-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-all">Track</a>
+        {% if request.user.is_staff %}
+        <a href="{% url 'admin_dashboard' %}" class="text-slate-300 text-sm font-medium px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/5 transition-all flex items-center gap-1.5">
+          <i class="bi bi-speedometer2"></i>Dashboard
+        </a>
+        {% endif %}
+      </div>
+
+      <!-- Right Side (Cart + Mobile Toggle) -->
+      <div class="flex items-center gap-4">
+        <!-- Cart Icon (Clean Style) -->
+        <a href="{% url 'cart' %}" class="relative text-white hover:text-blue-400 transition-colors text-xl">
+          <i class="bi bi-bag"></i>
+          <span id="cart-count" class="absolute -top-1 -right-1 bg-blue-600 text-white text-[9px] font-bold min-w-[14px] h-[14px] rounded-full flex items-center justify-center">0</span>
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button id="mobileMenuBtn" class="md:hidden text-white text-2xl">
+          <i class="bi bi-list"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Dropdown Menu -->
+  <div id="mobileMenu" class="hidden md:hidden w-full bg-[#080910] border-t border-white/[0.07] px-4 py-4 space-y-4">
+    <!-- Search Bar in Mobile Menu -->
+    <form action="{% url 'product_list' %}" method="get" class="relative w-full">
+      <input type="text" name="q" value="{{ search_q }}"
+             placeholder="Search products..."
+             class="w-full bg-white/5 border border-white/10 rounded-lg text-white text-sm py-2.5 pl-3 pr-9 placeholder-slate-500 focus:border-blue-500/50 outline-none"/>
+      <button type="submit" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400">
+        <i class="bi bi-search"></i>
+      </button>
+    </form>
+    
+    <a href="{% url 'product_list' %}" class="block text-slate-300 p-2 border-b border-white/5">Products</a>
+    <a href="{% url 'track_order' %}" class="block text-slate-300 p-2 border-b border-white/5">Track Order</a>
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="block text-blue-400 p-2">Dashboard</a>
+    {% endif %}
+  </div>
+</nav>
+
+<script>
+  const menuBtn = document.getElementById('mobileMenuBtn');
+  const mobileMenu = document.getElementById('mobileMenu');
+
+  menuBtn.addEventListener('click', () => {
+    mobileMenu.classList.toggle('hidden');
+  });
+</script>
+
+
+<!-- ── MESSAGES ── -->
+{% if messages %}
+<div class="container mt-3">
+  {% for msg in messages %}
+  <div class="alert alert-{% if msg.tags == 'error' %}danger{% else %}{{ msg.tags }}{% endif %} alert-dismissible fade show" role="alert">
+    {{ msg }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- ── CONTENT ── -->
+{% block content %}{% endblock %}
+
+<!-- ── FOOTER ── -->
+ <footer class="border-t border-white/[0.07] mt-12 bg-[#0e1017] py-8">
+  <div class="container mx-auto px-4">
+    
+    <!-- Top Section: Centered Brand & Actions -->
+    <div class="flex flex-col items-center mb-10 text-center">
+      <div class="font-head font-extrabold text-2xl text-txt mb-4">
+        All Device<span class="text-accent">.</span>
+      </div>
+      <div class="flex flex-wrap justify-center gap-3">
+        <a href="https://wa.me/2348032052099" target="_blank"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-[0.85rem] transition-all"
+           style="background:rgba(37,211,102,0.1); border:1px solid rgba(37,211,102,0.2); color:#25d363;">
+          <i class="bi bi-whatsapp"></i> WhatsApp
+        </a>
+        <a href="tel:08032052099"
+           class="flex items-center gap-2 px-4 py-2 rounded-lg text-[0.85rem] transition-all"
+           style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.25); color:#3b82f6;">
+          <i class="bi bi-telephone-fill"></i> 08032052099
+        </a>
+      </div>
+    </div>
+
+    <!-- Bottom Section: Link Grid -->
+    <div class="grid grid-cols-3 gap-6 pt-8 border-t border-white/[0.07]">
+      
+      <!-- Shop -->
+      <div>
+        <h6 class="font-bold text-[0.8rem] text-txt2 uppercase tracking-wider mb-4">Shop</h6>
+        <ul class="space-y-2 text-[0.8rem] text-txt3">
+          <li><a href="{% url 'product_list' %}?category=iphone" class="hover:text-accent"><i class="bi bi-phone mr-1"></i> iPhone</a></li>
+          <li><a href="{% url 'product_list' %}?category=macbook" class="hover:text-accent"><i class="bi bi-laptop mr-1"></i> Mac</a></li>
+        </ul>
+      </div>
+
+      <!-- Support -->
+      <div>
+        <h6 class="font-bold text-[0.8rem] text-txt2 uppercase tracking-wider mb-4">Support</h6>
+        <ul class="space-y-2 text-[0.8rem] text-txt3">
+          <li><a href="{% url 'track_order' %}" class="hover:text-accent"><i class="bi bi-truck mr-1"></i> Track</a></li>
+          <li><a href="#" class="hover:text-accent"><i class="bi bi-question-circle mr-1"></i> FAQ</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact -->
+      <div>
+        <h6 class="font-bold text-[0.8rem] text-txt2 uppercase tracking-wider mb-4">Contact</h6>
+        <ul class="space-y-2 text-[0.8rem] text-txt3">
+          <li class="break-words"><i class="bi bi-geo-alt-fill text-accent mr-1"></i> Ikeja, Lagos</li>
+          <li><i class="bi bi-envelope-fill text-accent mr-1"></i> Support</li>
+        </ul>
+      </div>
+      
+    </div>
+
+    <!-- Copyright -->
+    <div class="mt-8 pt-4 text-center text-[0.7rem] text-txt3 opacity-60">
+      &copy; 2025 All Device Store. All rights reserved.
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  // Live cart count
+  fetch('/cart/count/').then(r=>r.json()).then(d=>{
+    const el = document.getElementById('cart-count');
+    if(el) el.textContent = d.count || 0;
+  });
+</script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

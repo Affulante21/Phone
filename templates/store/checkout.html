@@ -1,0 +1,1112 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+  <title>Place Order — All Device Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            head: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            bg:       '#080910',
+            bg2:      '#0e1017',
+            card:     '#121520',
+            elevated: '#181c2a',
+            accent:   '#2563eb',
+            accentH:  '#1d4ed8',
+            txt:      '#eef2f8',
+            txt2:     '#94a3b8',
+            txt3:     '#4a5568',
+            success:  '#10b981',
+            danger:   '#ef4444',
+            warn:     '#f59e0b',
+          },
+          screens: { xs: '480px' },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #080910; color: #eef2f8; }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #080910; }
+    ::-webkit-scrollbar-thumb { background: #181c2a; border-radius: 3px; }
+
+    /* ══════════════════════════════
+       ANIMATIONS
+    ══════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50%       { opacity: 0.5; transform: scale(0.75); }
+    }
+    @keyframes shimmer {
+      from { background-position: -200% center; }
+      to   { background-position: 200% center; }
+    }
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .anim-fadeup    { animation: fadeUp 0.4s ease both; }
+    .anim-fadeup-d1 { animation: fadeUp 0.4s 0.07s ease both; }
+    .anim-fadeup-d2 { animation: fadeUp 0.4s 0.14s ease both; }
+    .anim-fadeup-d3 { animation: fadeUp 0.4s 0.21s ease both; }
+    .pulse-dot      { animation: pulse-dot 2s ease-in-out infinite; }
+
+    /* ══════════════════════════════
+       SIDEBAR
+    ══════════════════════════════ */
+    .sidebar {
+      position: fixed; top: 0; left: 0;
+      height: 100vh; width: 240px;
+      background: #0e1017;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      display: flex; flex-direction: column;
+      z-index: 60; overflow-y: auto;
+      transition: width 0.25s ease;
+    }
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 1.25rem 1.1rem 1rem;
+      font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem;
+      color: #eef2f8; text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      letter-spacing: -0.01em; flex-shrink: 0;
+    }
+    .sidebar-logo .logo-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+    }
+    .sidebar-logo span { color: #2563eb; }
+    .sidebar-label {
+      font-size: 0.62rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.1em; color: #4a5568; padding: 0 1rem 0.5rem;
+    }
+    .sidebar-section { padding: 1rem 0.6rem 0.5rem; }
+    .sidebar-link {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.55rem 0.8rem; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500; color: #94a3b8;
+      text-decoration: none; transition: all 0.18s ease;
+      margin-bottom: 2px; position: relative; white-space: nowrap; overflow: hidden;
+    }
+    .sidebar-link i { font-size: 1rem; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-link:hover { background: rgba(37,99,235,0.10); color: #eef2f8; }
+    .sidebar-link.active { background: rgba(37,99,235,0.15); color: #60a5fa; font-weight: 600; }
+    .sidebar-link.active::before {
+      content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+      width: 3px; border-radius: 0 3px 3px 0; background: #2563eb;
+    }
+    .badge-pill {
+      margin-left: auto; background: #2563eb; color: #fff;
+      font-size: 0.6rem; font-weight: 700; padding: 1px 6px; border-radius: 20px; line-height: 1.6;
+    }
+    .sidebar-footer {
+      margin-top: auto; padding: 1rem 1.1rem;
+      font-size: 0.65rem; color: #2d3748;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* ══════════════════════════════
+       TABLET — icon rail
+    ══════════════════════════════ */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .sidebar { width: 68px; }
+      .sidebar-logo { justify-content: center; padding: 1.1rem 0; gap: 0; }
+      .sidebar-logo .logo-text { display: none; }
+      .sidebar-label { display: none; }
+      .sidebar-section { padding: 0.8rem 0.3rem; }
+      .sidebar-link { justify-content: center; padding: 0.6rem; border-radius: 12px; gap: 0; }
+      .sidebar-link .link-text, .sidebar-link .badge-pill { display: none; }
+      .sidebar-link i { width: auto; font-size: 1.15rem; }
+      .sidebar-footer { display: none; }
+      .sidebar-link::after {
+        content: attr(data-label);
+        position: absolute; left: calc(100% + 10px); top: 50%; transform: translateY(-50%);
+        background: #181c2a; color: #eef2f8; font-size: 0.72rem; font-weight: 600;
+        white-space: nowrap; padding: 4px 10px; border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.08);
+        opacity: 0; pointer-events: none; transition: opacity 0.15s;
+        z-index: 100; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      }
+      .sidebar-link:hover::after { opacity: 1; }
+      body.has-sidebar .page-wrapper { margin-left: 68px; }
+    }
+    @media (min-width: 1024px) {
+      body.has-sidebar .page-wrapper { margin-left: 240px; }
+    }
+
+    /* ══════════════════════════════
+       MOBILE — bottom nav
+    ══════════════════════════════ */
+    @media (max-width: 639px) {
+      .sidebar { display: none; }
+      .bottom-nav {
+        display: flex; position: fixed; bottom: 0; left: 0; right: 0; height: 62px;
+        background: rgba(14,16,23,0.97); backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(255,255,255,0.07); z-index: 60; align-items: stretch;
+      }
+      .bottom-nav-item {
+        flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; text-decoration: none; color: #4a5568;
+        font-size: 0.58rem; font-weight: 600; text-transform: uppercase;
+        letter-spacing: 0.05em; transition: color 0.18s; position: relative; padding: 0 4px;
+      }
+      .bottom-nav-item i { font-size: 1.25rem; line-height: 1; transition: color 0.18s, transform 0.18s; }
+      .bottom-nav-item.active { color: #2563eb; }
+      .bottom-nav-item.active i { transform: translateY(-1px); }
+      .bottom-nav-item.active::before {
+        content: ''; position: absolute; top: 0; left: 25%; right: 25%;
+        height: 2px; background: #2563eb; border-radius: 0 0 3px 3px;
+      }
+      .bnav-badge {
+        position: absolute; top: 7px; left: calc(50% + 6px);
+        background: #2563eb; color: #fff; font-size: 0.5rem; font-weight: 800;
+        min-width: 14px; height: 14px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0 3px; border: 1.5px solid #080910;
+      }
+      body.has-sidebar .page-wrapper { padding-bottom: 70px; }
+    }
+    @media (min-width: 640px) { .bottom-nav { display: none !important; } }
+
+    /* ══════════════════════════════
+       CARDS
+    ══════════════════════════════ */
+    .gs-card {
+      background: #121520;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+    }
+
+    /* ══════════════════════════════
+       FORM INPUTS
+    ══════════════════════════════ */
+    .form-input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #eef2f8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 0.65rem 0.9rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+    }
+    .form-input::placeholder { color: #4a5568; }
+    .form-input:focus {
+      border-color: rgba(37,99,235,0.55);
+      background: rgba(37,99,235,0.04);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+    .form-input option { background: #121520; color: #eef2f8; }
+    select.form-input { cursor: pointer; }
+    textarea.form-input { resize: vertical; min-height: 80px; }
+
+    /* ══════════════════════════════
+       STEP BADGE
+    ══════════════════════════════ */
+    .step-badge {
+      width: 30px; height: 30px; border-radius: 50%;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; font-weight: 800; color: #fff; flex-shrink: 0;
+      box-shadow: 0 0 12px rgba(37,99,235,0.45);
+    }
+
+    /* ══════════════════════════════
+       DELIVERY OPTION CARDS
+    ══════════════════════════════ */
+    .delivery-opt { cursor: pointer; }
+    .delivery-opt input[type="radio"] { display: none; }
+    .delivery-opt-box {
+      border-radius: 12px; padding: 0.85rem 1rem;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: rgba(255,255,255,0.03);
+      display: flex; align-items: center; gap: 0.75rem;
+      transition: all 0.2s ease;
+    }
+    .delivery-opt input:checked + .delivery-opt-box {
+      border-color: #2563eb;
+      background: rgba(37,99,235,0.08);
+      box-shadow: 0 0 0 2px rgba(37,99,235,0.2);
+    }
+
+    /* ══════════════════════════════
+       QTY STEPPER
+    ══════════════════════════════ */
+    .qty-btn {
+      width: 32px; height: 32px; border-radius: 8px;
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: #eef2f8; font-size: 1rem;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; transition: all 0.18s; flex-shrink: 0;
+    }
+    .qty-btn:hover { background: #2563eb; border-color: #2563eb; }
+    .qty-num {
+      width: 44px; text-align: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; color: #eef2f8;
+      font-family: 'DM Sans', sans-serif; font-size: 0.875rem;
+      padding: 0.35rem 0; outline: none;
+      transition: border-color 0.2s;
+      -moz-appearance: textfield;
+    }
+    .qty-num::-webkit-inner-spin-button,
+    .qty-num::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .qty-num:focus { border-color: rgba(37,99,235,0.5); }
+
+    /* ══════════════════════════════
+       PLACE ORDER BUTTON
+    ══════════════════════════════ */
+    .btn-order {
+      width: 100%; display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+      background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+      color: #fff; border: none; border-radius: 12px;
+      padding: 0.9rem 1.5rem;
+      font-family: 'Syne', sans-serif; font-weight: 700; font-size: 0.95rem;
+      letter-spacing: 0.02em; cursor: pointer;
+      transition: all 0.25s ease;
+      box-shadow: 0 4px 20px rgba(37,99,235,0.4);
+      position: relative; overflow: hidden;
+    }
+    .btn-order::before {
+      content: '';
+      position: absolute; top: 0; left: -100%;
+      width: 100%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+      transition: left 0.5s ease;
+    }
+    .btn-order:hover::before { left: 100%; }
+    .btn-order:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(37,99,235,0.5); }
+    .btn-order:active { transform: translateY(0); }
+
+    /* ══════════════════════════════
+       LEAFLET MAP
+    ══════════════════════════════ */
+    #map {
+      height: 260px; border-radius: 12px;
+      border: 1px solid rgba(255,255,255,0.08);
+      overflow: hidden;
+    }
+    .leaflet-container { background: #0e1017; }
+
+    /* ══════════════════════════════
+       TOAST
+    ══════════════════════════════ */
+    .toast-msg {
+      position: fixed; bottom: 80px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: #121520; border: 1px solid rgba(37,99,235,0.4);
+      color: #eef2f8; padding: 10px 20px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 500;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+      z-index: 9999; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s, transform 0.3s;
+      white-space: nowrap;
+    }
+    @media (min-width: 640px) { .toast-msg { bottom: 24px; } }
+    .toast-msg.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ══════════════════════════════
+       SUMMARY STICKY
+    ══════════════════════════════ */
+    @media (min-width: 1024px) { .summary-sticky { position: sticky; top: 76px; } }
+
+    /* ══════════════════════════════
+       BACKGROUND GRID
+    ══════════════════════════════ */
+    .bg-grid {
+      background-image:
+        linear-gradient(rgba(37,99,235,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(37,99,235,0.03) 1px, transparent 1px);
+      background-size: 44px 44px;
+    }
+
+    /* ══════════════════════════════
+       FORM LABEL
+    ══════════════════════════════ */
+    .form-label {
+      display: block; font-size: 0.72rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.06em;
+      color: #94a3b8; margin-bottom: 0.4rem;
+    }
+
+    /* blob */
+    .blob { position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0; }
+  </style>
+</head>
+
+<body class="min-h-screen has-sidebar bg-grid">
+
+<!-- Ambient glows -->
+<div class="blob w-96 h-96 bg-blue-600/10 -top-32 -right-32"></div>
+<div class="blob w-64 h-64 bg-indigo-700/8 bottom-32 -left-20"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════════ -->
+
+<aside class="sidebar" id="sidebar">
+
+  <!-- Logo -->
+  <a href="{% url 'home' %}" class="sidebar-logo">
+    <div class="logo-icon"><i class="bi bi-phone-fill"></i></div>
+    <span class="logo-text">All Device<span>.</span></span>
+  </a>
+
+  <!-- Main -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link" data-label="Dashboard">
+      <i class="bi bi-speedometer2"></i>
+      <span class="link-text">Dashboard</span>
+    </a>
+
+    <a href="{% url 'admin_orders' %}" class="sidebar-link" data-label="Orders">
+      <i class="bi bi-bag-check"></i>
+      <span class="link-text">Orders</span>
+      {% if pending_orders %}<span class="badge-pill">{{ pending_orders }}</span>{% endif %}
+    </a>
+    {% endif %}
+
+    <!-- Visible to ALL users -->
+    <a href="{% url 'product_list' %}" class="sidebar-link active" data-label="Products">
+      <i class="bi bi-grid"></i>
+      <span class="link-text">Products</span>
+    </a>
+
+    {% if request.user.is_staff %}
+    <a href="{% url 'product_upload' %}" class="sidebar-link" data-label="Add Product">
+      <i class="bi bi-plus-circle"></i>
+      <span class="link-text">Add Product</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Management -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+ 
+
+    <!-- Visible to ALL users -->
+    <a href="{% url 'track_order' %}" class="sidebar-link" data-label="Track Orders">
+      <i class="bi bi-truck"></i>
+      <span class="link-text">Track Orders</span>
+    </a>
+  </div>
+  
+  <!-- Store -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Store</div>
+
+    <!-- Visible to ALL users -->
+    <a href="{% url 'cart' %}" class="sidebar-link" data-label="Cart">
+      <i class="bi bi-bag"></i>
+      <span class="link-text">Cart</span>
+    </a>
+  </div>
+
+<!-- Account -->
+<div class="sidebar-section">
+    <div class="sidebar-label">Account</div>
+
+    <div class="group relative">
+
+        <a href="#" class="sidebar-link flex items-center justify-between" data-label="Account">
+            <div class="flex items-center gap-3">
+                <i class="bi bi-person-circle"></i>
+                <span class="link-text">Account</span>
+            </div>
+            <i class="bi bi-chevron-down text-xs"></i>
+        </a>
+
+        <!-- Dropdown -->
+        <div class="hidden group-hover:block ml-8 mt-1 space-y-1">
+
+            <a href="{% url 'signin' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span class="link-text">Sign In</span>
+            </a>
+
+            <a href="{% url 'signup' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-person-plus"></i>
+                <span class="link-text">Sign Up</span>
+            </a>
+
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'logout' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="link-text">Logout</span>
+            </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+  <div class="sidebar-footer">All Device Store &copy; 2025</div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════════
+     BOTTOM NAV — Mobile (all users, admin gets extra tabs)
+══════════════════════════════════════════════════════ -->
+<nav class="bottom-nav" id="bottomNav">
+  <a href="{% url 'product_list' %}" class="bottom-nav-item active" data-label="Products">
+    <i class="bi bi-grid"></i>
+    <span>Products</span>
+  </a>
+
+  <a href="{% url 'track_order' %}" class="bottom-nav-item" data-label="Track">
+    <i class="bi bi-truck"></i>
+    <span>Track</span>
+  </a>
+
+  <a href="{% url 'cart' %}" class="bottom-nav-item" data-label="Cart">
+    <i class="bi bi-bag" id="bnav-cart-icon"></i>
+    <span id="bnav-cart-badge" class="bnav-badge" style="display:none;">0</span>
+    <span>Cart</span>
+  </a>
+
+  {% if request.user.is_authenticated %}
+  <a href="{% url 'logout' %}" class="bottom-nav-item" data-label="Logout">
+    <i class="bi bi-box-arrow-right"></i>
+    <span>Logout</span>
+  </a>
+  {% else %}
+  <a href="{% url 'signin' %}" class="bottom-nav-item" data-label="Account">
+    <i class="bi bi-person-circle"></i>
+    <span>Account</span>
+  </a>
+  {% endif %}
+
+  {% if request.user.is_staff %}
+  <a href="{% url 'admin_dashboard' %}" class="bottom-nav-item" data-label="Dashboard">
+    <i class="bi bi-speedometer2"></i>
+    <span>Dash</span>
+    {% if pending_orders %}
+      <span class="bnav-badge">{{ pending_orders }}</span>
+    {% endif %}
+  </a>
+
+  <a href="{% url 'product_upload' %}" class="bottom-nav-item" data-label="Add">
+    <i class="bi bi-plus-circle"></i>
+    <span>Add</span>
+  </a>
+  {% endif %}
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE WRAPPER
+══════════════════════════════════════════════════════ -->
+<div class="page-wrapper relative z-10">
+
+  <!-- ══════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-50 border-b border-white/[0.07] bg-[#080910]/95 backdrop-blur-md">
+    <div class="px-4 sm:px-6 py-3 flex items-center gap-4">
+      <!-- Mobile brand -->
+      <a href="{% url 'home' %}" class="font-head font-extrabold text-lg tracking-tight text-white shrink-0 lg:hidden">
+        All Device Store<span class="text-blue-500">.</span>
+      </a>
+      <!-- Desktop page title -->
+      <div class="hidden lg:flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-blue-600/20 flex items-center justify-center">
+          <i class="bi bi-bag-check text-blue-400 text-sm"></i>
+        </div>
+        <span class="font-head font-bold text-white text-sm">Place Order</span>
+      </div>
+      <div class="flex-1"></div>
+      <!-- Cart -->
+      <a href="{% url 'cart' %}" class="relative text-white hover:text-blue-400 transition-colors text-xl">
+        <i class="bi bi-bag"></i>
+        <span id="cart-count" class="absolute -top-1 -right-1.5 bg-blue-600 text-white text-[9px] font-bold min-w-[14px] h-[14px] rounded-full flex items-center justify-center leading-none px-0.5">0</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <main class="px-4 sm:px-6 py-6 sm:py-8 pb-28 sm:pb-10">
+
+    <!-- Page heading -->
+    <div class="flex flex-wrap items-center gap-3 mb-7 anim-fadeup">
+      <div>
+        <h1 class="font-head font-extrabold text-2xl sm:text-3xl text-txt tracking-tight leading-none">Place Your Order</h1>
+        <p class="text-txt3 text-sm mt-1">Fill in your details and we'll deliver right to you</p>
+      </div>
+      <span class="inline-flex items-center gap-1.5 text-[0.7rem] font-bold uppercase tracking-wider px-3 py-1.5 rounded-full ml-auto"
+            style="background:rgba(37,99,235,0.1); color:#60a5fa; border:1px solid rgba(37,99,235,0.2);">
+        <span class="w-1.5 h-1.5 rounded-full bg-blue-400 pulse-dot inline-block"></span>
+        Secure Checkout
+      </span>
+    </div>
+
+    <!-- ══════════════════════════
+         FORM + SUMMARY GRID
+    ══════════════════════════ -->
+    <div class="flex flex-col lg:flex-row gap-6 items-start max-w-6xl mx-auto">
+
+      <!-- ── LEFT: Form ── -->
+      <div class="w-full lg:flex-1 space-y-4 anim-fadeup-d1">
+        <form method="post" id="checkout-form">
+          {% csrf_token %}
+
+          <!-- ─ STEP 1: Customer Info ─ -->
+          <div class="gs-card p-5">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="step-badge">1</div>
+              <div>
+                <h2 class="font-head font-bold text-txt text-base leading-tight">Customer Information</h2>
+                <p class="text-txt3 text-xs mt-0.5">How we'll reach you</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="form-label">Full Name <span class="text-danger">*</span></label>
+                {{ form.customer_name }}
+              </div>
+              <div>
+                <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                {{ form.customer_phone }}
+              </div>
+              <div>
+                <label class="form-label">Email Address <span class="text-txt3 normal-case tracking-normal font-normal">(optional)</span></label>
+                {{ form.customer_email }}
+              </div>
+            </div>
+          </div>
+
+          <!-- ─ STEP 2: Delivery Details ─ -->
+          <div class="gs-card p-5">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="step-badge">2</div>
+              <div>
+                <h2 class="font-head font-bold text-txt text-base leading-tight">Delivery Details</h2>
+                <p class="text-txt3 text-xs mt-0.5">Where should we bring your order?</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="sm:col-span-2">
+                <label class="form-label">Street Address <span class="text-danger">*</span></label>
+                {{ form.address }}
+              </div>
+              <div>
+                <label class="form-label">City / Area <span class="text-danger">*</span></label>
+                {{ form.city }}
+              </div>
+              <div>
+                <label class="form-label">Landmark <span class="text-txt3 normal-case tracking-normal font-normal">(optional)</span></label>
+                <input type="text" name="landmark" class="form-input" placeholder="e.g. Near First Bank"/>
+              </div>
+              <div>
+                <label class="form-label">State <span class="text-danger">*</span></label>
+                {{ form.state }}
+              </div>
+              <div>
+                <label class="form-label">Country <span class="text-danger">*</span></label>
+                {{ form.country }}
+              </div>
+
+              <!-- Delivery option -->
+              <div class="sm:col-span-2">
+                <label class="form-label mb-2">Delivery Option <span class="text-danger">*</span></label>
+                <div class="grid grid-cols-2 gap-3">
+                  <label class="delivery-opt">
+                    <input type="radio" name="delivery_option" value="delivery" checked/>
+                    <div class="delivery-opt-box">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                           style="background:rgba(37,99,235,0.12);">
+                        <i class="bi bi-truck text-blue-400 text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-txt text-sm font-semibold leading-tight">Delivery</p>
+                        <p class="text-txt3 text-xs">We bring it to you</p>
+                      </div>
+                    </div>
+                  </label>
+                  <label class="delivery-opt">
+                    <input type="radio" name="delivery_option" value="pickup"/>
+                    <div class="delivery-opt-box">
+                      <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                           style="background:rgba(255,255,255,0.05);">
+                        <i class="bi bi-shop text-txt2 text-sm"></i>
+                      </div>
+                      <div>
+                        <p class="text-txt2 text-sm font-semibold leading-tight">Pickup</p>
+                        <p class="text-txt3 text-xs">Come to our store</p>
+                      </div>
+                    </div>
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ─ STEP 3: Pin Location ─ -->
+          <div class="gs-card p-5">
+            <div class="flex items-center gap-3 mb-4">
+              <div class="step-badge">3</div>
+              <div>
+                <h2 class="font-head font-bold text-txt text-base leading-tight">Pin Your Location</h2>
+                <p class="text-txt3 text-xs mt-0.5">Tap the map to mark your exact delivery spot</p>
+              </div>
+            </div>
+
+            <div id="map" class="mb-4"></div>
+
+            <div>
+              <label class="form-label">Location Label</label>
+              {{ form.location_label }}
+              <p class="text-txt3 text-[0.7rem] mt-1.5">Auto-filled when you tap the map</p>
+            </div>
+            {{ form.latitude }}
+            {{ form.longitude }}
+          </div>
+
+          <!-- ─ STEP 4: Order Details ─ -->
+          <div class="gs-card p-5">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="step-badge">4</div>
+              <div>
+                <h2 class="font-head font-bold text-txt text-base leading-tight">Order Details</h2>
+                <p class="text-txt3 text-xs mt-0.5">Review and adjust quantities</p>
+              </div>
+            </div>
+
+            <div class="space-y-3">
+              {% for item in cart.cart_items.all %}
+              <div class="rounded-xl p-3.5 flex items-center gap-3 sm:gap-4"
+                   style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);">
+                <!-- Image -->
+                <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-xl overflow-hidden shrink-0 bg-elevated border border-white/[0.06]">
+                  {% if item.product.primary_image %}
+                  <img src="{{ item.product.primary_image.image.url }}" class="w-full h-full object-cover" alt="{{ item.product.name }}"/>
+                  {% else %}
+                  <div class="w-full h-full flex items-center justify-center">
+                    <i class="bi bi-phone text-txt3 text-lg"></i>
+                  </div>
+                  {% endif %}
+                </div>
+
+                <!-- Info -->
+                <div class="flex-1 min-w-0">
+                  <p class="text-txt font-semibold text-sm truncate leading-tight">{{ item.product.name }}</p>
+                  <p class="text-txt3 text-xs mt-0.5">Unit: <span class="text-blue-400 font-semibold">₦{{ item.product.effective_price }}</span></p>
+                </div>
+
+                <!-- Qty stepper -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="qty-btn" onclick="changeQty(this, -1)">
+                    <i class="bi bi-dash text-sm"></i>
+                  </button>
+                  <input type="number" name="quantity_{{ item.product.id }}"
+                         value="{{ item.quantity }}" min="1" max="{{ item.product.stock }}"
+                         class="qty-num" onchange="updateItemSubtotal(this, {{ item.product.effective_price }})"/>
+                  <button type="button" class="qty-btn" onclick="changeQty(this, 1)">
+                    <i class="bi bi-plus text-sm"></i>
+                  </button>
+                </div>
+
+                <!-- Subtotal -->
+                <div class="text-right shrink-0 min-w-[70px]">
+                  <p class="text-txt3 text-[0.62rem] uppercase tracking-wider">Subtotal</p>
+                  <p class="text-txt font-bold text-sm" id="item-sub-{{ item.product.id }}">₦{{ item.subtotal }}</p>
+                </div>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- ─ STEP 5: Payment & Schedule ─ -->
+          <div class="gs-card p-5">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="step-badge">5</div>
+              <div>
+                <h2 class="font-head font-bold text-txt text-base leading-tight">Payment &amp; Schedule</h2>
+                <p class="text-txt3 text-xs mt-0.5">How and when</p>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+
+              <!-- Payment method (fixed) -->
+              <div>
+                <label class="form-label">Payment Method</label>
+                <div class="rounded-xl p-3.5 flex items-center gap-3"
+                     style="background:rgba(16,185,129,0.06); border:1px solid rgba(16,185,129,0.18);">
+                  <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+                       style="background:rgba(16,185,129,0.15);">
+                    <i class="bi bi-cash-stack text-success text-sm"></i>
+                  </div>
+                  <div>
+                    <p class="text-txt text-sm font-semibold">Pay on Delivery</p>
+                    <p class="text-txt3 text-xs">Cash when your order arrives</p>
+                  </div>
+                </div>
+                <input type="hidden" name="payment_method" value="cod"/>
+              </div>
+
+              <!-- Preferred date -->
+              <div>
+                <label class="form-label">Preferred Delivery Date</label>
+                {{ form.preferred_delivery_date }}
+              </div>
+
+              <!-- Notes -->
+              <div class="sm:col-span-2">
+                <label class="form-label">Order Notes <span class="text-txt3 normal-case tracking-normal font-normal">(optional)</span></label>
+                {{ form.notes }}
+              </div>
+            </div>
+          </div>
+
+          <!-- Form errors -->
+          {% if form.errors %}
+          <div class="rounded-xl p-4 text-sm"
+               style="background:rgba(239,68,68,0.07); border:1px solid rgba(239,68,68,0.2); color:#fca5a5;">
+            <p class="font-semibold mb-2 flex items-center gap-2">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              Please fix the errors below and try again.
+            </p>
+            {{ form.errors }}
+          </div>
+          {% endif %}
+
+          <!-- SUBMIT BUTTON -->
+          <button type="submit" class="btn-order" id="placeOrderBtn">
+            <i class="bi bi-check-circle-fill text-sm"></i>
+            Confirm &amp; Place Order
+          </button>
+
+        </form>
+      </div>
+
+      <!-- ── RIGHT: Order Summary ── -->
+      <div class="w-full lg:w-80 xl:w-96 shrink-0 summary-sticky anim-fadeup-d2">
+        <div class="gs-card p-5">
+
+          <!-- Header -->
+          <div class="flex items-center gap-2 mb-5 pb-4 border-b border-white/[0.06]">
+            <div class="w-7 h-7 rounded-lg flex items-center justify-center"
+                 style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.2);">
+              <i class="bi bi-receipt text-blue-400 text-sm"></i>
+            </div>
+            <h2 class="font-head font-bold text-txt text-sm">Order Summary</h2>
+            <span class="ml-auto text-txt3 text-xs">All Device Store</span>
+          </div>
+
+          <!-- Items -->
+          <div class="space-y-3 mb-4">
+            {% for item in cart.cart_items.all %}
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-elevated border border-white/[0.06]">
+                {% if item.product.primary_image %}
+                <img src="{{ item.product.primary_image.image.url }}" class="w-full h-full object-cover"/>
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center">
+                  <i class="bi bi-phone text-txt3 text-sm"></i>
+                </div>
+                {% endif %}
+              </div>
+              <div class="flex-1 min-w-0">
+                <p class="text-txt text-xs font-semibold truncate leading-tight">{{ item.product.name }}</p>
+                <p class="text-txt3 text-[0.65rem] mt-0.5">Qty × {{ item.quantity }}</p>
+              </div>
+              <span class="text-txt font-bold text-xs shrink-0">₦{{ item.subtotal }}</span>
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Totals -->
+          <div class="border-t border-white/[0.06] pt-4 space-y-2.5 mb-5">
+            <div class="flex justify-between items-center">
+              <span class="text-txt3 text-sm">Subtotal</span>
+              <span class="text-txt2 text-sm font-medium">₦{{ cart.total }}</span>
+            </div>
+<div class="flex justify-between items-center">
+    <span class="text-txt3 text-sm">Delivery</span>
+    <span class="text-success text-sm font-semibold">
+        Discounted Nationwide
+    </span>
+</div>
+
+<p class="text-txt3 text-xs mt-1">
+The delivery fee will be communicated to you after your order has been placed.
+</p>
+            <div class="flex justify-between items-center rounded-xl p-3"
+                 style="background:rgba(37,99,235,0.07); border:1px solid rgba(37,99,235,0.15);">
+              <span class="font-head font-bold text-txt">Total</span>
+              <span class="font-head font-extrabold text-txt text-xl">₦{{ cart.total }}</span>
+            </div>
+          </div>
+
+          <!-- Order Journey -->
+          <div class="rounded-xl p-4 mb-4"
+               style="background:rgba(255,255,255,0.02); border:1px solid rgba(255,255,255,0.06);">
+            <p class="text-[0.65rem] font-bold uppercase tracking-widest text-txt3 mb-3">Order Journey</p>
+            <div class="space-y-2.5">
+              {% for icon, label in steps %}
+              <div class="flex items-center gap-2.5">
+                <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs"
+                     style="background:rgba(37,99,235,0.1); color:#60a5fa;">{{ icon }}</div>
+                <span class="text-txt3 text-xs">{{ label }}</span>
+              </div>
+              {% empty %}
+              {% for data in "12345" %}
+              <div class="flex items-center gap-2.5">
+                <div class="w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-xs"
+                     style="background:rgba(37,99,235,0.1);">
+                  {% if forloop.counter == 1 %}📋
+                  {% elif forloop.counter == 2 %}✅
+                  {% elif forloop.counter == 3 %}⚙️
+                  {% elif forloop.counter == 4 %}🚚
+                  {% else %}🏠{% endif %}
+                </div>
+                <span class="text-txt3 text-xs">
+                  {% if forloop.counter == 1 %}Pending
+                  {% elif forloop.counter == 2 %}Confirmed
+                  {% elif forloop.counter == 3 %}Processing
+                  {% elif forloop.counter == 4 %}Shipped
+                  {% else %}Delivered{% endif %}
+                </span>
+              </div>
+              {% endfor %}
+              {% endfor %}
+            </div>
+          </div>
+
+          <!-- Trust perks -->
+          <div class="space-y-2.5">
+            <div class="flex items-center gap-2.5">
+              <div class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                   style="background:rgba(16,185,129,0.1);">
+                <i class="bi bi-shield-check text-success text-xs"></i>
+              </div>
+              <p class="text-txt3 text-xs">Secure &amp; trusted ordering</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                   style="background:rgba(37,99,235,0.1);">
+                <i class="bi bi-truck text-blue-400 text-xs"></i>
+              </div>
+             <p class="text-txt3 text-xs">Enjoy discounted delivery across Nigeria</p>
+            </div>
+            <div class="flex items-center gap-2.5">
+              <div class="w-6 h-6 rounded-md flex items-center justify-center shrink-0"
+                   style="background:rgba(99,102,241,0.1);">
+                <i class="bi bi-telephone text-indigo-400 text-xs"></i>
+              </div>
+              <p class="text-txt3 text-xs">Call us: <a href="tel:08032052099" class="text-blue-400 hover:underline">08032052099</a></p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+  <footer class="border-t border-white/[0.07] bg-bg2 py-8 mt-4">
+    <div class="px-4 sm:px-6 text-center">
+      <div class="font-head font-bold text-lg text-txt mb-1">All Device Store<span class="text-accent">.</span></div>
+      <p class="text-txt3 text-xs mb-4">Computer Village, Ikeja, Lagos</p>
+      <div class="flex justify-center gap-3">
+        <a href="https://wa.me/2348032052099" target="_blank"
+           class="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg transition-all hover:-translate-y-0.5"
+           style="background:rgba(37,211,102,0.1); border:1px solid rgba(37,211,102,0.2); color:#25d363;">
+          <i class="bi bi-whatsapp"></i> WhatsApp
+        </a>
+        <a href="tel:08032052099"
+           class="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg transition-all hover:-translate-y-0.5"
+           style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.25); color:#60a5fa;">
+          <i class="bi bi-telephone-fill"></i> 08032052099
+        </a>
+      </div>
+      <p class="text-txt3/40 text-[0.65rem] mt-6">&copy; 2025 All Device Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+</div><!-- /page-wrapper -->
+
+<!-- Toast -->
+<div class="toast-msg" id="toast">
+  <i class="bi bi-geo-alt-fill mr-1.5"></i>Location pinned!
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     SCRIPTS
+══════════════════════════════════════════════════════ -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+// ── Cart count ────────────────────────────────────────
+fetch('/cart/count/')
+  .then(r => r.json())
+  .then(d => {
+    const count = d.count || 0;
+    const el = document.getElementById('cart-count');
+    if (el) el.textContent = count;
+    const bb = document.getElementById('bnav-cart-badge');
+    if (bb) { bb.textContent = count; bb.style.display = count > 0 ? 'flex' : 'none'; }
+  }).catch(() => {});
+
+// ── Style Django form fields ──────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  document.querySelectorAll('#checkout-form input, #checkout-form select, #checkout-form textarea').forEach(el => {
+    if (['hidden','radio','checkbox','submit'].includes(el.type)) return;
+    el.classList.add('form-input');
+  });
+});
+
+// ── Quantity stepper ──────────────────────────────────
+function changeQty(btn, delta) {
+  const input = btn.parentElement.querySelector('input[type="number"]');
+  const max   = parseInt(input.max) || 9999;
+  const newVal = Math.max(1, Math.min(max, parseInt(input.value || 1) + delta));
+  input.value = newVal;
+  input.dispatchEvent(new Event('change'));
+}
+
+// ── Item subtotal update ──────────────────────────────
+function updateItemSubtotal(input, unitPrice) {
+  const qty = parseInt(input.value) || 1;
+  const productId = input.name.replace('quantity_', '');
+  const subEl = document.getElementById('item-sub-' + productId);
+  if (subEl) {
+    subEl.textContent = '₦' + (qty * unitPrice).toLocaleString('en-NG');
+  }
+}
+
+// ── Leaflet Map ────────────────────────────────────────
+const map = L.map('map').setView([6.5244, 3.3792], 12);
+
+// Dark tile layer
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '© OpenStreetMap'
+}).addTo(map);
+
+// Custom icon factory
+function makeIcon(color, size) {
+  return L.divIcon({
+    html: `<div style="width:${size}px;height:${size}px;border-radius:50%;background:${color};border:2.5px solid rgba(255,255,255,0.85);box-shadow:0 2px 10px ${color}80;"></div>`,
+    iconSize: [size, size], iconAnchor: [size/2, size/2], className: ''
+  });
+}
+
+// Store marker
+L.marker([6.6018, 3.3515], { icon: makeIcon('#2563eb', 20) })
+  .addTo(map)
+  .bindPopup('<b style="font-family:Syne;color:#eef2f8;">All Device Store</b><br><span style="color:#94a3b8;font-size:0.75rem;">Computer Village, Ikeja</span>');
+
+// Override Leaflet popup colours
+const style = document.createElement('style');
+style.textContent = `.leaflet-popup-content-wrapper{background:#121520;border:1px solid rgba(255,255,255,0.1);color:#eef2f8;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,0.5);}.leaflet-popup-tip{background:#121520;}.leaflet-popup-close-button{color:#94a3b8!important;}`;
+document.head.appendChild(style);
+
+let customerMarker;
+const latInput   = document.querySelector('[name="latitude"]');
+const lngInput   = document.querySelector('[name="longitude"]');
+const labelInput = document.querySelector('[name="location_label"]');
+
+map.on('click', async (e) => {
+  const { lat, lng } = e.latlng;
+  if (latInput) latInput.value = lat.toFixed(6);
+  if (lngInput) lngInput.value = lng.toFixed(6);
+
+  if (customerMarker) map.removeLayer(customerMarker);
+  customerMarker = L.marker([lat, lng], { icon: makeIcon('#10b981', 18) })
+    .addTo(map)
+    .bindPopup('<span style="font-family:DM Sans;font-size:0.8rem;color:#eef2f8;">📍 Your delivery location</span>')
+    .openPopup();
+
+  try {
+    const res  = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`);
+    const data = await res.json();
+    if (data.display_name && labelInput) {
+      labelInput.value = data.display_name;
+    }
+    const addr = data.address || {};
+    const cityEl    = document.querySelector('[name="city"]');
+    const stateEl   = document.querySelector('[name="state"]');
+    const countryEl = document.querySelector('[name="country"]');
+    if (cityEl    && !cityEl.value)    cityEl.value    = addr.city    || addr.town    || addr.village || '';
+    if (stateEl   && !stateEl.value)   stateEl.value   = addr.state   || '';
+    if (countryEl && !countryEl.value) countryEl.value = addr.country || '';
+  } catch(err) {}
+
+  showToast('📍 Location pinned!');
+});
+
+// Auto-geolocation
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(
+    pos => map.setView([pos.coords.latitude, pos.coords.longitude], 14),
+    () => {}
+  );
+}
+
+// ── Toast helper ──────────────────────────────────────
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── Submit button loading state ────────────────────────
+document.getElementById('checkout-form').addEventListener('submit', () => {
+  const btn = document.getElementById('placeOrderBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div style="width:18px;height:18px;border:2px solid rgba(255,255,255,0.3);border-top-color:#fff;border-radius:50%;animation:spin 0.7s linear infinite;"></div> Placing Order…';
+  btn.style.opacity = '0.85';
+});
+
+// ── Active sidebar ────────────────────────────────────
+(function () {
+  const path = window.location.pathname;
+  document.querySelectorAll('.sidebar-link').forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === path) link.classList.add('active');
+  });
+})();
+</script>
+</body>
+</html>

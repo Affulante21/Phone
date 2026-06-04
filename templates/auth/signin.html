@@ -1,0 +1,261 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+
+  <title>Sign In — All Device Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            head: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            bg:       '#080910',
+            bg2:      '#0e1017',
+            card:     '#121520',
+            elevated: '#181c2a',
+            accent:   '#2563eb',
+            accentH:  '#1d4ed8',
+            txt:      '#eef2f8',
+            txt2:     '#94a3b8',
+            txt3:     '#4a5568',
+            danger:   '#ef4444',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #080910; color: #eef2f8; }
+
+    .blob-1 {
+      position: fixed; top: -120px; right: -120px;
+      width: 500px; height: 500px;
+      background: rgba(37,99,235,0.12); border-radius: 50%;
+      filter: blur(100px); pointer-events: none; z-index: 0;
+    }
+    .blob-2 {
+      position: fixed; bottom: -100px; left: -80px;
+      width: 380px; height: 380px;
+      background: rgba(99,102,241,0.08); border-radius: 50%;
+      filter: blur(90px); pointer-events: none; z-index: 0;
+    }
+
+    .field-input {
+      width: 100%;
+      background: #0e1017;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: #eef2f8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 11px 40px 11px 40px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input::placeholder { color: #4a5568; }
+    .field-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+    }
+
+    .btn-submit {
+      width: 100%; padding: 12px;
+      background: #2563eb; color: #fff;
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(37,99,235,0.35);
+      transition: background 0.18s, transform 0.15s;
+    }
+    .btn-submit:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.75; cursor: not-allowed; transform: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-fast { animation: spin 0.6s linear infinite; display: inline-block; }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center px-4 py-12 relative">
+
+  <div class="blob-1"></div>
+  <div class="blob-2"></div>
+
+  <div class="relative z-10 w-full max-w-md">
+
+    <div class="rounded-2xl p-6 sm:p-8 md:p-10"
+         style="background:#121520;border:1px solid rgba(255,255,255,0.07);
+                box-shadow:0 16px 45px rgba(37,99,235,0.14),0 2px 10px rgba(0,0,0,0.5);">
+
+      <!-- Logo -->
+      <div class="flex items-center justify-center gap-2.5 mb-7">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+             style="background:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,0.4);">
+          <i class="bi bi-phone-fill text-white text-lg"></i>
+        </div>
+        <span class="font-head font-extrabold text-xl text-txt tracking-tight">
+          All Device<span class="text-accent">.</span>
+        </span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="font-head font-extrabold text-2xl sm:text-3xl text-center text-txt mb-1">
+        Welcome Back
+      </h1>
+      <p class="text-center text-txt3 text-sm mb-7">Sign in to your account to continue</p>
+
+      <!-- Django messages -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="flex items-center gap-2.5 rounded-xl px-4 py-3 mb-5 text-sm font-medium"
+             style="background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;">
+          <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Client-side error -->
+      <div id="js-error"
+           class="hidden flex items-center gap-2.5 rounded-xl px-4 py-3 mb-5 text-sm font-medium"
+           style="background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span id="js-error-text"></span>
+      </div>
+
+      <!-- Form -->
+      <form method="POST" id="login-form" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="mb-4">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Username
+          </label>
+          <div class="relative">
+            <i class="bi bi-person absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="text" name="username" id="inp-username"
+                   placeholder="e.g. john_doe"
+                   value="{{ request.POST.username|default:'' }}"
+                   class="field-input" autocomplete="username" required/>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-1">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <i class="bi bi-lock absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="password" name="password" id="inp-pw"
+                   placeholder="Your password"
+                   class="field-input pr-11" autocomplete="current-password" required/>
+            <button type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-txt3 hover:text-txt2 transition-colors"
+                    onclick="togglePw()">
+              <i class="bi bi-eye text-base" id="eye-icon"></i>
+            </button>
+          </div>
+          <!-- Forgot password -->
+          <div class="flex justify-end mt-1.5">
+            <a href="#" class="text-xs text-blue-400 hover:text-blue-300 transition-colors">
+              Forgot password?
+            </a>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit mt-6" id="submit-btn">
+          Sign In &nbsp;<i class="bi bi-arrow-right"></i>
+        </button>
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-5">
+        <div class="flex-1 h-px" style="background:rgba(255,255,255,0.06);"></div>
+        <span class="text-txt3 text-xs">or</span>
+        <div class="flex-1 h-px" style="background:rgba(255,255,255,0.06);"></div>
+      </div>
+
+      <!-- Sign up link -->
+      <p class="text-center text-sm text-txt2">
+        Don't have an account?
+        <a href="{% url 'signup' %}" class="text-blue-400 font-semibold hover:text-blue-300 transition-colors">
+          Sign Up
+        </a>
+      </p>
+
+      <!-- Terms -->
+      <p class="text-center text-[0.7rem] text-txt3 mt-4 leading-relaxed">
+        By signing in you agree to our
+        <a href="#" class="text-blue-500 hover:text-blue-400">Terms of Service</a>
+        and
+        <a href="#" class="text-blue-500 hover:text-blue-400">Privacy Policy</a>
+      </p>
+
+    </div><!-- /card -->
+
+    <!-- Back to store -->
+    <p class="text-center text-xs text-txt3 mt-6">
+      <a href="{% url 'home' %}" class="hover:text-txt2 transition-colors flex items-center justify-center gap-1.5">
+        <i class="bi bi-arrow-left text-xs"></i> Back to All Device Store
+      </a>
+    </p>
+
+  </div>
+
+  <script>
+    function togglePw() {
+      const inp = document.getElementById('inp-pw');
+      const ico = document.getElementById('eye-icon');
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ico.className = 'bi bi-eye-slash text-base';
+      } else {
+        inp.type = 'password';
+        ico.className = 'bi bi-eye text-base';
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function(e) {
+      const u   = document.getElementById('inp-username').value.trim();
+      const pw  = document.getElementById('inp-pw').value;
+      const errBox  = document.getElementById('js-error');
+      const errText = document.getElementById('js-error-text');
+
+      errBox.classList.add('hidden');
+
+      const showErr = (msg) => {
+        errText.textContent = msg;
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        e.preventDefault();
+      };
+
+      if (!u)  return showErr('Username is required.');
+      if (!pw) return showErr('Password is required.');
+
+      const btn = document.getElementById('submit-btn');
+      btn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin-fast"></i>&nbsp; Signing in…';
+      btn.disabled = true;
+    });
+  </script>
+
+</body>
+</html>

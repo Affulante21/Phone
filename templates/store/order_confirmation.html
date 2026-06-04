@@ -1,0 +1,57 @@
+{% extends 'store/base.html' %}
+{% block title %}Order Confirmed — GadgetStore{% endblock %}
+{% block content %}
+<div class="container py-5" style="max-width:680px">
+  <div class="text-center mb-5">
+    <div class="d-inline-flex align-items-center justify-content-center rounded-circle mb-4" style="width:80px;height:80px;background:#10b98122">
+      <i class="bi bi-check-lg text-success" style="font-size:2.5rem"></i>
+    </div>
+    <h2 class="fw-700 text-light">Order Placed Successfully!</h2>
+    <p class="text-muted">Thank you, <strong class="text-light">{{ order.customer_name }}</strong>. We've received your order.</p>
+  </div>
+
+  <div class="gs-card p-4 mb-4">
+    <div class="row g-3 text-center">
+      <div class="col-md-4">
+        <p class="text-muted small mb-1">Order Number</p>
+        <p class="text-light fw-700 fs-5">{{ order.order_number }}</p>
+      </div>
+      <div class="col-md-4">
+        <p class="text-muted small mb-1">Total Amount</p>
+        <p class="text-light fw-700 fs-5">${{ order.total_amount }}</p>
+      </div>
+      <div class="col-md-4">
+        <p class="text-muted small mb-1">Status</p>
+        <span class="badge rounded-pill px-3 py-2" style="background:#f59e0b22;color:#f59e0b;font-size:.85rem">{{ order.get_status_display }}</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="gs-card p-4 mb-4">
+    <h6 class="text-light fw-600 mb-3">Order Items</h6>
+    {% for item in order.items.all %}
+    <div class="d-flex justify-content-between py-2 border-bottom border-secondary">
+      <span class="text-muted small">{{ item.product.name }} × {{ item.quantity }}</span>
+      <span class="text-light small fw-600">${{ item.subtotal }}</span>
+    </div>
+    {% endfor %}
+    <div class="d-flex justify-content-between mt-3 fw-700 text-light">
+      <span>Total</span><span>${{ order.total_amount }}</span>
+    </div>
+  </div>
+
+  <div class="gs-card p-4 mb-4">
+    <h6 class="text-light fw-600 mb-3">Delivery Details</h6>
+    <p class="text-muted small mb-1"><i class="bi bi-geo-alt me-2"></i>{{ order.address }}, {{ order.city }}, {{ order.state }}, {{ order.country }}</p>
+    {% if order.preferred_delivery_date %}
+    <p class="text-muted small mb-1"><i class="bi bi-calendar me-2"></i>Preferred: {{ order.preferred_delivery_date|date:"M d, Y" }}</p>
+    {% endif %}
+    <p class="text-muted small mb-0"><i class="bi bi-credit-card me-2"></i>{{ order.get_payment_method_display }}</p>
+  </div>
+
+  <div class="d-flex gap-3 justify-content-center">
+    <a href="{% url 'track_order' %}" class="btn btn-outline-light"><i class="bi bi-search me-2"></i>Track Order</a>
+    <a href="{% url 'product_list' %}" class="btn btn-accent"><i class="bi bi-bag me-2"></i>Continue Shopping</a>
+  </div>
+</div>
+{% endblock %}

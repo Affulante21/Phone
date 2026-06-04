@@ -1,0 +1,927 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+  <title>Track Order — All Device Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            head: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            bg:       '#080910',
+            bg2:      '#0e1017',
+            card:     '#121520',
+            elevated: '#181c2a',
+            accent:   '#2563eb',
+            accentH:  '#1d4ed8',
+            txt:      '#eef2f8',
+            txt2:     '#94a3b8',
+            txt3:     '#4a5568',
+            success:  '#10b981',
+            danger:   '#ef4444',
+            warn:     '#f59e0b',
+          },
+          boxShadow: {
+            accent: '0 6px 30px rgba(37,99,235,0.35)',
+            card:   '0 16px 45px rgba(37,99,235,0.18), 0 2px 10px rgba(0,0,0,0.5)',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: #080910;
+      color: #eef2f8;
+    }
+
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #080910; }
+    ::-webkit-scrollbar-thumb { background: #181c2a; border-radius: 3px; }
+
+    /* ══════════════════════════════
+       ENTRANCE ANIMATIONS
+    ══════════════════════════════ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+    @keyframes pulse-ring {
+      0%   { box-shadow: 0 0 0 0 rgba(37,99,235,0.4); }
+      70%  { box-shadow: 0 0 0 10px rgba(37,99,235,0); }
+      100% { box-shadow: 0 0 0 0 rgba(37,99,235,0); }
+    }
+    @keyframes slideDown {
+      from { opacity: 0; transform: translateY(-8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes dotPop {
+      0%   { transform: scale(0); opacity: 0; }
+      60%  { transform: scale(1.25); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes lineGrow {
+      from { height: 0; }
+      to   { height: 100%; }
+    }
+
+    .anim-fadeup       { animation: fadeUp 0.45s ease both; }
+    .anim-fadeup-d1    { animation: fadeUp 0.45s 0.08s ease both; }
+    .anim-fadeup-d2    { animation: fadeUp 0.45s 0.16s ease both; }
+    .anim-fadeup-d3    { animation: fadeUp 0.45s 0.24s ease both; }
+    .anim-fadein       { animation: fadeIn 0.4s ease both; }
+
+    /* ══════════════════════════════
+       SIDEBAR
+    ══════════════════════════════ */
+    .sidebar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 100vh;
+      width: 240px;
+      background: #0e1017;
+      border-right: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      flex-direction: column;
+      z-index: 60;
+      overflow-y: auto;
+      transition: width 0.25s ease;
+    }
+
+    .sidebar-logo {
+      display: flex; align-items: center; gap: 10px;
+      padding: 1.25rem 1.1rem 1rem;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 1rem;
+      color: #eef2f8; text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      letter-spacing: -0.01em; flex-shrink: 0;
+    }
+    .sidebar-logo .logo-icon {
+      width: 32px; height: 32px; border-radius: 9px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.9rem; color: #fff; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+    }
+    .sidebar-logo span { color: #2563eb; }
+
+    .sidebar-label {
+      font-size: 0.62rem; font-weight: 700;
+      text-transform: uppercase; letter-spacing: 0.1em;
+      color: #4a5568; padding: 0 1rem 0.5rem;
+    }
+    .sidebar-section { padding: 1rem 0.6rem 0.5rem; }
+
+    .sidebar-link {
+      display: flex; align-items: center; gap: 0.65rem;
+      padding: 0.55rem 0.8rem; border-radius: 10px;
+      font-size: 0.83rem; font-weight: 500;
+      color: #94a3b8; text-decoration: none;
+      transition: all 0.18s ease;
+      margin-bottom: 2px; position: relative;
+      white-space: nowrap; overflow: hidden;
+    }
+    .sidebar-link i { font-size: 1rem; flex-shrink: 0; width: 20px; text-align: center; }
+    .sidebar-link:hover { background: rgba(37,99,235,0.10); color: #eef2f8; }
+    .sidebar-link.active {
+      background: rgba(37,99,235,0.15);
+      color: #60a5fa; font-weight: 600;
+    }
+    .sidebar-link.active::before {
+      content: ''; position: absolute; left: 0; top: 20%; bottom: 20%;
+      width: 3px; border-radius: 0 3px 3px 0; background: #2563eb;
+    }
+    .badge-pill {
+      margin-left: auto; background: #2563eb; color: #fff;
+      font-size: 0.6rem; font-weight: 700;
+      padding: 1px 6px; border-radius: 20px; line-height: 1.6;
+    }
+    .sidebar-footer {
+      margin-top: auto; padding: 1rem 1.1rem;
+      font-size: 0.65rem; color: #2d3748;
+      border-top: 1px solid rgba(255,255,255,0.04);
+    }
+
+    /* ══════════════════════════════
+       TABLET (640–1023px) — icon rail
+    ══════════════════════════════ */
+    @media (min-width: 640px) and (max-width: 1023px) {
+      .sidebar { width: 68px; }
+      .sidebar-logo { justify-content: center; padding: 1.1rem 0; gap: 0; }
+      .sidebar-logo .logo-text { display: none; }
+      .sidebar-label { display: none; }
+      .sidebar-section { padding: 0.8rem 0.3rem; }
+      .sidebar-link { justify-content: center; padding: 0.6rem; border-radius: 12px; gap: 0; }
+      .sidebar-link .link-text { display: none; }
+      .sidebar-link .badge-pill { display: none; }
+      .sidebar-link i { width: auto; font-size: 1.15rem; }
+      .sidebar-footer { display: none; }
+      /* Tooltip */
+      .sidebar-link::after {
+        content: attr(data-label);
+        position: absolute; left: calc(100% + 10px); top: 50%;
+        transform: translateY(-50%);
+        background: #181c2a; color: #eef2f8;
+        font-size: 0.72rem; font-weight: 600;
+        white-space: nowrap; padding: 4px 10px; border-radius: 7px;
+        border: 1px solid rgba(255,255,255,0.08);
+        opacity: 0; pointer-events: none; transition: opacity 0.15s;
+        z-index: 100; box-shadow: 0 4px 14px rgba(0,0,0,0.4);
+      }
+      .sidebar-link:hover::after { opacity: 1; }
+      body.has-sidebar .page-wrapper { margin-left: 68px; }
+    }
+
+    /* ══════════════════════════════
+       LAYOUT — desktop push
+    ══════════════════════════════ */
+    @media (min-width: 1024px) {
+      body.has-sidebar .page-wrapper { margin-left: 240px; }
+    }
+
+    /* ══════════════════════════════
+       MOBILE — bottom tab bar
+    ══════════════════════════════ */
+    @media (max-width: 639px) {
+      .sidebar { display: none; }
+      .bottom-nav {
+        display: flex; position: fixed;
+        bottom: 0; left: 0; right: 0; height: 62px;
+        background: rgba(14,16,23,0.97);
+        backdrop-filter: blur(16px);
+        border-top: 1px solid rgba(255,255,255,0.07);
+        z-index: 60; align-items: stretch;
+      }
+      .bottom-nav-item {
+        flex: 1; display: flex; flex-direction: column;
+        align-items: center; justify-content: center;
+        gap: 3px; text-decoration: none; color: #4a5568;
+        font-size: 0.58rem; font-weight: 600;
+        text-transform: uppercase; letter-spacing: 0.05em;
+        transition: color 0.18s; position: relative; padding: 0 4px;
+      }
+      .bottom-nav-item i { font-size: 1.25rem; line-height: 1; transition: color 0.18s, transform 0.18s; }
+      .bottom-nav-item.active { color: #2563eb; }
+      .bottom-nav-item.active i { transform: translateY(-1px); }
+      .bottom-nav-item.active::before {
+        content: ''; position: absolute; top: 0; left: 25%; right: 25%;
+        height: 2px; background: #2563eb; border-radius: 0 0 3px 3px;
+      }
+      .bnav-badge {
+        position: absolute; top: 7px; left: calc(50% + 6px);
+        background: #2563eb; color: #fff;
+        font-size: 0.5rem; font-weight: 800;
+        min-width: 14px; height: 14px; border-radius: 14px;
+        display: flex; align-items: center; justify-content: center;
+        padding: 0 3px; border: 1.5px solid #080910;
+      }
+      body.has-sidebar .page-wrapper { padding-bottom: 70px; }
+    }
+    @media (min-width: 640px) {
+      .bottom-nav { display: none !important; }
+    }
+
+    /* ══════════════════════════════
+       CARDS
+    ══════════════════════════════ */
+    .gs-card {
+      background: #121520;
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+    }
+
+    /* ══════════════════════════════
+       FORM INPUTS
+    ══════════════════════════════ */
+    .field-input {
+      width: 100%;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      color: #f1f5f9;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      padding: 0.7rem 1rem;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+    }
+    .field-input::placeholder { color: #475569; }
+    .field-input:focus {
+      border-color: rgba(37,99,235,0.55);
+      background: rgba(37,99,235,0.04);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+
+    /* ══════════════════════════════
+       TIMELINE
+    ══════════════════════════════ */
+    .timeline-step:not(:last-child) .tl-dot::after {
+      content: '';
+      position: absolute;
+      left: 50%; top: 100%;
+      transform: translateX(-50%);
+      width: 2px; height: 100%;
+      background: rgba(255,255,255,0.07);
+    }
+    .timeline-step.done .tl-dot::after,
+    .timeline-step.active .tl-dot::after {
+      background: rgba(16,185,129,0.35) !important;
+    }
+    .timeline-step.done .tl-dot {
+      background: #10b981 !important;
+      border-color: #10b981 !important;
+    }
+    .timeline-step.active .tl-dot {
+      background: #2563eb !important;
+      border-color: #2563eb !important;
+      animation: pulse-ring 2s infinite;
+    }
+    .timeline-step.active .tl-label {
+      color: #eef2f8 !important;
+      font-weight: 600;
+    }
+
+    /* ══════════════════════════════
+       RESULT CARD ENTER
+    ══════════════════════════════ */
+    #result-card {
+      animation: slideDown 0.3s ease both;
+    }
+
+    /* ══════════════════════════════
+       LOADING SPINNER
+    ══════════════════════════════ */
+    .spinner {
+      width: 20px; height: 20px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* ══════════════════════════════
+       GLOW BG BLOBS
+    ══════════════════════════════ */
+    .blob {
+      position: fixed; border-radius: 50%;
+      filter: blur(90px); pointer-events: none; z-index: 0;
+    }
+  </style>
+</head>
+
+<body class="min-h-screen has-sidebar">
+
+<!-- Ambient background glows -->
+<div class="blob w-96 h-96 bg-blue-600/10 -top-32 -right-32"></div>
+<div class="blob w-72 h-72 bg-indigo-700/8 bottom-32 -left-20"></div>
+
+<!-- ══════════════════════════════════════════════════════
+     SIDEBAR
+══════════════════════════════════════════════════════ -->
+
+<aside class="sidebar" id="sidebar">
+
+  <!-- Logo -->
+  <a href="{% url 'home' %}" class="sidebar-logo">
+    <div class="logo-icon"><i class="bi bi-phone-fill"></i></div>
+    <span class="logo-text">All Device<span>.</span></span>
+  </a>
+
+  <!-- Main -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Main</div>
+
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="sidebar-link" data-label="Dashboard">
+      <i class="bi bi-speedometer2"></i>
+      <span class="link-text">Dashboard</span>
+    </a>
+
+    <a href="{% url 'admin_orders' %}" class="sidebar-link" data-label="Orders">
+      <i class="bi bi-bag-check"></i>
+      <span class="link-text">Orders</span>
+      {% if pending_orders %}<span class="badge-pill">{{ pending_orders }}</span>{% endif %}
+    </a>
+    {% endif %}
+
+    <!-- Visible to ALL users -->
+    <a href="{% url 'product_list' %}" class="sidebar-link active" data-label="Products">
+      <i class="bi bi-grid"></i>
+      <span class="link-text">Products</span>
+    </a>
+
+    {% if request.user.is_staff %}
+    <a href="{% url 'product_upload' %}" class="sidebar-link" data-label="Add Product">
+      <i class="bi bi-plus-circle"></i>
+      <span class="link-text">Add Product</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Management -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Management</div>
+
+ 
+    <!-- Visible to ALL users -->
+    <a href="{% url 'track_order' %}" class="sidebar-link" data-label="Track Orders">
+      <i class="bi bi-truck"></i>
+      <span class="link-text">Track Orders</span>
+    </a>
+  </div>
+  
+  <!-- Store -->
+  <div class="sidebar-section">
+    <div class="sidebar-label">Store</div>
+
+    <!-- Visible to ALL users -->
+    <a href="{% url 'cart' %}" class="sidebar-link" data-label="Cart">
+      <i class="bi bi-bag"></i>
+      <span class="link-text">Cart</span>
+    </a>
+  </div>
+
+<!-- Account -->
+<div class="sidebar-section">
+    <div class="sidebar-label">Account</div>
+
+    <div class="group relative">
+
+        <a href="#" class="sidebar-link flex items-center justify-between" data-label="Account">
+            <div class="flex items-center gap-3">
+                <i class="bi bi-person-circle"></i>
+                <span class="link-text">Account</span>
+            </div>
+            <i class="bi bi-chevron-down text-xs"></i>
+        </a>
+
+        <!-- Dropdown -->
+        <div class="hidden group-hover:block ml-8 mt-1 space-y-1">
+
+            <a href="{% url 'signin' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-box-arrow-in-right"></i>
+                <span class="link-text">Sign In</span>
+            </a>
+
+            <a href="{% url 'signup' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-person-plus"></i>
+                <span class="link-text">Sign Up</span>
+            </a>
+
+            {% if request.user.is_authenticated %}
+            <a href="{% url 'logout' %}"
+               class="sidebar-link flex items-center gap-3 text-sm">
+                <i class="bi bi-box-arrow-right"></i>
+                <span class="link-text">Logout</span>
+            </a>
+            {% endif %}
+
+        </div>
+
+    </div>
+</div>
+
+  <div class="sidebar-footer">All Device Store &copy; 2025</div>
+</aside>
+
+<!-- ══════════════════════════════════════════════════════
+     BOTTOM NAV — Mobile (all users, admin gets extra tabs)
+══════════════════════════════════════════════════════ -->
+<nav class="bottom-nav" id="bottomNav">
+  <a href="{% url 'product_list' %}" class="bottom-nav-item" data-label="Products">
+    <i class="bi bi-grid"></i>
+    <span>Products</span>
+  </a>
+
+  <a href="{% url 'track_order' %}" class="bottom-nav-item active" data-label="Track">
+    <i class="bi bi-truck"></i>
+    <span>Track</span>
+  </a>
+
+  <a href="{% url 'cart' %}" class="bottom-nav-item" data-label="Cart">
+    <i class="bi bi-bag" id="bnav-cart-icon"></i>
+    <span id="bnav-cart-badge" class="bnav-badge" style="display:none;">0</span>
+    <span>Cart</span>
+  </a>
+
+  {% if request.user.is_authenticated %}
+  <a href="{% url 'logout' %}" class="bottom-nav-item" data-label="Logout">
+    <i class="bi bi-box-arrow-right"></i>
+    <span>Logout</span>
+  </a>
+  {% else %}
+  <a href="{% url 'signin' %}" class="bottom-nav-item" data-label="Account">
+    <i class="bi bi-person-circle"></i>
+    <span>Account</span>
+  </a>
+  {% endif %}
+
+  {% if request.user.is_staff %}
+  <a href="{% url 'admin_dashboard' %}" class="bottom-nav-item" data-label="Dashboard">
+    <i class="bi bi-speedometer2"></i>
+    <span>Dash</span>
+    {% if pending_orders %}
+      <span class="bnav-badge">{{ pending_orders }}</span>
+    {% endif %}
+  </a>
+
+  <a href="{% url 'product_upload' %}" class="bottom-nav-item" data-label="Add">
+    <i class="bi bi-plus-circle"></i>
+    <span>Add</span>
+  </a>
+  {% endif %}
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     PAGE WRAPPER
+══════════════════════════════════════════════════════ -->
+<div class="page-wrapper relative z-10">
+
+  <!-- ══════════════════════════════════════════════════
+       HEADER
+  ══════════════════════════════════════════════════ -->
+  <header class="sticky top-0 z-50 border-b border-white/[0.07] bg-[#080910]/95 backdrop-blur-md">
+    <div class="px-4 sm:px-6 py-3 flex items-center gap-4">
+
+      <!-- Mobile brand -->
+      <a href="{% url 'home' %}" class="font-head font-extrabold text-lg tracking-tight text-white shrink-0 lg:hidden">
+        All Device Store<span class="text-blue-500">.</span>
+      </a>
+
+      <!-- Desktop page title -->
+      <div class="hidden lg:flex items-center gap-2">
+        <div class="w-7 h-7 rounded-lg bg-blue-600/20 flex items-center justify-center">
+          <i class="bi bi-truck text-blue-400 text-sm"></i>
+        </div>
+        <span class="font-head font-bold text-white text-sm">Track Order</span>
+      </div>
+
+      <div class="flex-1"></div>
+
+      <!-- Cart -->
+      <a href="{% url 'cart' %}" class="relative text-white hover:text-blue-400 transition-colors text-xl">
+        <i class="bi bi-bag"></i>
+        <span id="cart-count" class="absolute -top-1 -right-1.5 bg-blue-600 text-white text-[9px] font-bold min-w-[14px] h-[14px] rounded-full flex items-center justify-center leading-none px-0.5">0</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- ══════════════════════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════════════════════ -->
+  <main class="px-4 sm:px-6 py-8 pb-24 sm:pb-10 min-h-[calc(100vh-64px)]">
+    <div class="max-w-lg mx-auto">
+
+      <!-- Hero -->
+      <div class="text-center mb-8 anim-fadeup">
+        <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4"
+             style="background: rgba(37,99,235,0.12); border: 1px solid rgba(37,99,235,0.2);">
+          <i class="bi bi-truck text-blue-400 text-2xl"></i>
+        </div>
+        <h1 class="font-head font-extrabold text-2xl sm:text-3xl text-txt tracking-tight mb-2">
+          Track Your Order
+        </h1>
+        <p class="text-txt3 text-sm">Enter your order number and email address to see real-time status</p>
+      </div>
+
+      <!-- ── FORM CARD ── -->
+      <div class="gs-card p-5 sm:p-7 mb-5 anim-fadeup-d1">
+
+        <!-- Trust badges -->
+        <div class="flex items-center gap-3 mb-6 pb-5 border-b border-white/[0.06]">
+          <div class="flex items-center gap-1.5 text-[0.72rem] text-txt3">
+            <i class="bi bi-shield-check text-success text-sm"></i>
+            <span>Secure Lookup</span>
+          </div>
+          <div class="w-px h-3 bg-white/10"></div>
+          <div class="flex items-center gap-1.5 text-[0.72rem] text-txt3">
+            <i class="bi bi-clock text-blue-400 text-sm"></i>
+            <span>Real-time Updates</span>
+          </div>
+          <div class="w-px h-3 bg-white/10"></div>
+          <div class="flex items-center gap-1.5 text-[0.72rem] text-txt3">
+            <i class="bi bi-bell text-warn text-sm"></i>
+            <span>Live Status</span>
+          </div>
+        </div>
+
+        <form method="post" id="trackForm" onsubmit="handleSubmit(event)">
+          {% csrf_token %}
+
+          <!-- Order Number -->
+          <div class="mb-4">
+            <label class="block text-[0.72rem] font-bold uppercase tracking-widest text-txt2 mb-2">
+              Order Number
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-sm pointer-events-none">
+                <i class="bi bi-hash"></i>
+              </span>
+              <input
+                class="field-input pl-9"
+                name="order_number"
+                id="order_number"
+                placeholder="GS-00000000"
+                autocomplete="off"
+                required
+              />
+            </div>
+            <p class="text-[0.68rem] text-txt3 mt-1.5 pl-1">Found in your confirmation email</p>
+          </div>
+
+          <!-- Email -->
+          <div class="mb-6">
+            <label class="block text-[0.72rem] font-bold uppercase tracking-widest text-txt2 mb-2">
+              Email Address
+            </label>
+            <div class="relative">
+              <span class="absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-sm pointer-events-none">
+                <i class="bi bi-envelope"></i>
+              </span>
+              <input
+                class="field-input pl-9"
+                type="email"
+                name="email"
+                id="email_field"
+                placeholder="you@example.com"
+                autocomplete="email"
+                required
+              />
+            </div>
+          </div>
+
+          <!-- Submit -->
+          <button
+            type="submit"
+            id="trackBtn"
+            class="w-full flex items-center justify-center gap-2 bg-accent hover:bg-accentH text-white font-head font-bold text-sm py-3 px-6 rounded-xl transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0"
+            style="box-shadow: 0 4px 20px rgba(37,99,235,0.35);"
+          >
+            <i class="bi bi-search text-sm" id="btnIcon"></i>
+            <span id="btnText">Track Order</span>
+            <div class="spinner" id="btnSpinner"></div>
+          </button>
+        </form>
+
+        <!-- Django messages (errors/alerts) -->
+        {% if messages %}
+        <div class="mt-4 space-y-2" id="msg-area">
+          {% for msg in messages %}
+          <div class="flex items-center gap-3 bg-red-500/10 border border-red-500/20 rounded-xl px-4 py-3 text-sm text-red-400">
+            <i class="bi bi-exclamation-triangle-fill flex-shrink-0"></i>
+            <span>{{ msg }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- ── RESULT CARD ── -->
+      {% if order %}
+      <div class="gs-card p-5 sm:p-7" id="result-card">
+
+        <!-- Order header -->
+        <div class="flex items-start justify-between mb-6 pb-5 border-b border-white/[0.06]">
+          <div>
+            <div class="flex items-center gap-2 mb-1">
+              <span class="text-[0.65rem] font-bold uppercase tracking-widest text-txt3">Order</span>
+              <span class="text-[0.65rem] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider"
+                    style="background: rgba(37,99,235,0.12); color: #60a5fa; border: 1px solid rgba(37,99,235,0.25);">
+                {{ order.order_number }}
+              </span>
+            </div>
+            <h2 class="font-head font-bold text-txt text-lg">{{ order.customer_name }}</h2>
+            <p class="text-txt3 text-xs mt-0.5">
+              <i class="bi bi-geo-alt mr-1"></i>{{ order.city }}, {{ order.country }}
+            </p>
+          </div>
+          <div class="text-right shrink-0 ml-4">
+            <div class="text-txt3 text-[0.65rem] uppercase tracking-wider mb-0.5">Total</div>
+            <div class="font-head font-extrabold text-xl text-txt">₦{{ order.total_amount }}</div>
+          </div>
+        </div>
+
+        <!-- Status timeline -->
+        <div class="mb-6">
+          <h3 class="text-[0.72rem] font-bold uppercase tracking-widest text-txt3 mb-5">Delivery Status</h3>
+
+          <div class="relative pl-8">
+            {% for step_val, step_label in order.STATUS_CHOICES %}
+            {% if step_val != 'cancelled' %}
+
+            {% if step_val == order.status %}
+              {% comment %}ACTIVE step{% endcomment %}
+              <div class="timeline-step active relative {% if not forloop.last %}pb-7{% endif %}">
+                <div class="tl-dot border-blue-500 bg-blue-600 flex items-center justify-center"
+                     style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid #2563eb; background:#2563eb;">
+                  <i class="bi bi-circle-fill text-white" style="font-size:5px;"></i>
+                </div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(16,185,129,0.3);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt font-semibold">{{ step_label }}</span>
+                  <span class="inline-flex items-center gap-1 text-[0.65rem] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full"
+                        style="background:rgba(37,99,235,0.15); color:#60a5fa; border:1px solid rgba(37,99,235,0.25);">
+                    <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse inline-block"></span>
+                    Current
+                  </span>
+                </div>
+              </div>
+
+            {% elif order.status == 'delivered' %}
+              {% comment %}All steps done when delivered{% endcomment %}
+              <div class="timeline-step done relative {% if not forloop.last %}pb-7{% endif %}">
+                <div style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid #10b981; background:#10b981; display:flex; align-items:center; justify-content:center;">
+                  <i class="bi bi-check text-white" style="font-size:8px;"></i>
+                </div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(16,185,129,0.3);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt2">{{ step_label }}</span>
+                </div>
+              </div>
+
+            {% elif order.status == 'shipped' and step_val != 'delivered' %}
+              {% comment %}shipped: pending/confirmed/processing are done{% endcomment %}
+              <div class="timeline-step done relative {% if not forloop.last %}pb-7{% endif %}">
+                <div style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid #10b981; background:#10b981; display:flex; align-items:center; justify-content:center;">
+                  <i class="bi bi-check text-white" style="font-size:8px;"></i>
+                </div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(16,185,129,0.3);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt2">{{ step_label }}</span>
+                </div>
+              </div>
+
+            {% elif order.status == 'processing' and step_val == 'pending' or order.status == 'processing' and step_val == 'confirmed' %}
+              {% comment %}processing: pending+confirmed are done{% endcomment %}
+              <div class="timeline-step done relative {% if not forloop.last %}pb-7{% endif %}">
+                <div style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid #10b981; background:#10b981; display:flex; align-items:center; justify-content:center;">
+                  <i class="bi bi-check text-white" style="font-size:8px;"></i>
+                </div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(16,185,129,0.3);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt2">{{ step_label }}</span>
+                </div>
+              </div>
+
+            {% elif order.status == 'confirmed' and step_val == 'pending' %}
+              {% comment %}confirmed: pending is done{% endcomment %}
+              <div class="timeline-step done relative {% if not forloop.last %}pb-7{% endif %}">
+                <div style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid #10b981; background:#10b981; display:flex; align-items:center; justify-content:center;">
+                  <i class="bi bi-check text-white" style="font-size:8px;"></i>
+                </div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(16,185,129,0.3);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt2">{{ step_label }}</span>
+                </div>
+              </div>
+
+            {% else %}
+              {% comment %}Future / not yet reached{% endcomment %}
+              <div class="timeline-step relative {% if not forloop.last %}pb-7{% endif %}">
+                <div style="position:absolute; left:-2rem; top:0.15rem; width:16px; height:16px; border-radius:50%; border:2px solid rgba(255,255,255,0.12); background:#181c2a;"></div>
+                {% if not forloop.last %}
+                <div style="position:absolute; left:-1.575rem; top:1.25rem; width:2px; height:calc(100% - 4px); background:rgba(255,255,255,0.07);"></div>
+                {% endif %}
+                <div class="flex items-center gap-2.5">
+                  <span class="tl-label text-sm text-txt3">{{ step_label }}</span>
+                </div>
+              </div>
+            {% endif %}
+
+            {% endif %}
+            {% endfor %}
+          </div>
+        </div>
+
+        <!-- Order meta grid -->
+        <div class="grid grid-cols-2 gap-3 pt-5 border-t border-white/[0.06]">
+          <div class="bg-elevated/60 rounded-xl p-3.5 border border-white/[0.05]">
+            <div class="text-[0.65rem] font-bold uppercase tracking-widest text-txt3 mb-1">
+              <i class="bi bi-person mr-1"></i>Customer
+            </div>
+            <div class="text-txt text-sm font-medium">{{ order.customer_name }}</div>
+          </div>
+          <div class="bg-elevated/60 rounded-xl p-3.5 border border-white/[0.05]">
+            <div class="text-[0.65rem] font-bold uppercase tracking-widest text-txt3 mb-1">
+              <i class="bi bi-geo-alt mr-1"></i>Destination
+            </div>
+            <div class="text-txt text-sm font-medium">{{ order.city }}, {{ order.country }}</div>
+          </div>
+          <div class="col-span-2 bg-elevated/60 rounded-xl p-3.5 border border-white/[0.05] flex items-center justify-between">
+            <div>
+              <div class="text-[0.65rem] font-bold uppercase tracking-widest text-txt3 mb-1">
+                <i class="bi bi-cash-stack mr-1"></i>Order Total
+              </div>
+              <div class="font-head font-extrabold text-txt text-xl">₦{{ order.total_amount }}</div>
+            </div>
+            <div class="w-10 h-10 rounded-xl flex items-center justify-center"
+                 style="background: rgba(16,185,129,0.12); border: 1px solid rgba(16,185,129,0.2);">
+              <i class="bi bi-check-circle-fill text-success"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Need help? -->
+        <div class="mt-5 flex items-center justify-between bg-blue-600/5 border border-blue-500/15 rounded-xl px-4 py-3.5">
+          <div>
+            <p class="text-txt2 text-xs font-medium">Need help with your order?</p>
+            <p class="text-txt3 text-[0.7rem] mt-0.5">Our support team is ready to assist</p>
+          </div>
+          <a href="https://wa.me/2348032052099" target="_blank"
+             class="flex items-center gap-2 text-xs font-bold px-3.5 py-2 rounded-lg transition-all hover:-translate-y-0.5"
+             style="background: rgba(37,211,102,0.12); color: #25d363; border: 1px solid rgba(37,211,102,0.2);">
+            <i class="bi bi-whatsapp"></i> WhatsApp
+          </a>
+        </div>
+
+      </div><!-- /result card -->
+      {% endif %}
+
+      <!-- Empty state / first visit tip -->
+      {% if not order %}
+      <div class="anim-fadeup-d2">
+        <div class="flex items-start gap-3 bg-elevated/40 border border-white/[0.06] rounded-xl px-4 py-4 mt-2">
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center shrink-0"
+               style="background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.15);">
+            <i class="bi bi-lightbulb text-warn text-sm"></i>
+          </div>
+          <div>
+            <p class="text-txt2 text-xs font-semibold mb-1">Where to find your Order Number?</p>
+            <p class="text-txt3 text-[0.72rem] leading-relaxed">
+              Check the confirmation email you received after placing your order.
+              It looks like <code class="text-blue-400 bg-blue-500/10 px-1 rounded text-[0.7rem]">GS-12345678</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+    </div><!-- /max-w-lg -->
+  </main>
+
+  <!-- ══════════════════════════════════════════════════
+       FOOTER
+  ══════════════════════════════════════════════════ -->
+  <footer class="border-t border-white/[0.07] bg-bg2 py-8 mt-4">
+    <div class="px-4 sm:px-6 max-w-lg mx-auto text-center">
+      <div class="font-head font-bold text-lg text-txt mb-1">
+        All Device Store<span class="text-accent">.</span>
+      </div>
+      <p class="text-txt3 text-xs mb-4">Computer Village, Ikeja, Lagos</p>
+      <div class="flex justify-center gap-3">
+        <a href="https://wa.me/2348032052099" target="_blank"
+           class="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg transition-all hover:-translate-y-0.5"
+           style="background:rgba(37,211,102,0.1); border:1px solid rgba(37,211,102,0.2); color:#25d363;">
+          <i class="bi bi-whatsapp"></i> WhatsApp
+        </a>
+        <a href="tel:08032052099"
+           class="flex items-center gap-1.5 text-xs px-3.5 py-2 rounded-lg transition-all hover:-translate-y-0.5"
+           style="background:rgba(37,99,235,0.1); border:1px solid rgba(37,99,235,0.25); color:#60a5fa;">
+          <i class="bi bi-telephone-fill"></i> 08032052099
+        </a>
+      </div>
+      <p class="text-txt3/40 text-[0.65rem] mt-6">&copy; 2025 All Device Store. All rights reserved.</p>
+    </div>
+  </footer>
+
+</div><!-- /page-wrapper -->
+
+<script>
+  // ── Cart count ──────────────────────────────────────
+  fetch('/cart/count/')
+    .then(r => r.json())
+    .then(d => {
+      const count = d.count || 0;
+      const el = document.getElementById('cart-count');
+      if (el) el.textContent = count;
+      const bBadge = document.getElementById('bnav-cart-badge');
+      if (bBadge) {
+        if (count > 0) { bBadge.textContent = count; bBadge.style.display = 'flex'; }
+        else            { bBadge.style.display = 'none'; }
+      }
+    }).catch(() => {});
+
+  // ── Submit loading state ────────────────────────────
+  function handleSubmit(e) {
+    const btn      = document.getElementById('trackBtn');
+    const icon     = document.getElementById('btnIcon');
+    const text     = document.getElementById('btnText');
+    const spinner  = document.getElementById('btnSpinner');
+    btn.disabled = true;
+    icon.style.display    = 'none';
+    spinner.style.display = 'block';
+    text.textContent      = 'Searching…';
+    btn.style.opacity     = '0.85';
+    // Allow natural form submit to proceed
+  }
+
+  // ── Active sidebar highlight ────────────────────────
+  (function () {
+    const path = window.location.pathname;
+    document.querySelectorAll('.sidebar-link').forEach(link => {
+      link.classList.remove('active');
+      if (link.getAttribute('href') === path) link.classList.add('active');
+    });
+    // Always keep track active
+    const trackLink = document.querySelector('.sidebar-link[href*="track"]');
+    if (trackLink) trackLink.classList.add('active');
+  })();
+
+  // ── Input clear on value ────────────────────────────
+  document.querySelectorAll('.field-input').forEach(input => {
+    input.addEventListener('input', function () {
+      const icon = this.previousElementSibling;
+      if (icon && this.value.length > 0) {
+        icon.style.color = '#3b82f6';
+      } else if (icon) {
+        icon.style.color = '';
+      }
+    });
+  });
+
+  // ── Auto-scroll to result ───────────────────────────
+  (function () {
+    const result = document.getElementById('result-card');
+    if (result) {
+      setTimeout(() => result.scrollIntoView({ behavior: 'smooth', block: 'start' }), 300);
+    }
+  })();
+</script>
+</body>
+</html>

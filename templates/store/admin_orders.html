@@ -1,0 +1,1030 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+<title>Orders — All Device Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"/>
+
+<style>
+/* ═══════════════════════════════════════════
+   CSS VARIABLES
+═══════════════════════════════════════════ */
+:root {
+  --bg:          #080910;
+  --bg2:         #0e1017;
+  --card:        #121520;
+  --elevated:    #181c2a;
+  --accent:      #2563eb;
+  --accentH:     #1d4ed8;
+  --accent-glow: rgba(37,99,235,0.35);
+  --txt:         #eef2f8;
+  --txt2:        #94a3b8;
+  --txt3:        #4a5568;
+  --border:      rgba(255,255,255,0.07);
+  --danger:      #ef4444;
+  --sidebar-w:   240px;
+  --topbar-h:    58px;
+  --bnav-h:      62px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--txt);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+::-webkit-scrollbar { width: 4px; height: 4px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 3px; }
+
+/* ─── Layout ─── */
+.dash-wrapper { display: flex; min-height: 100vh; }
+
+/* ═══════════════════════════════════════════
+   SIDEBAR
+═══════════════════════════════════════════ */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg2);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  z-index: 200;
+  transition: transform 0.3s cubic-bezier(.4,0,.2,1);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+.sidebar-logo {
+  padding: 1.3rem 1.4rem;
+  border-bottom: 1px solid var(--border);
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.05rem;
+  color: var(--txt);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+.sidebar-logo span { color: var(--accent); }
+.logo-icon {
+  width: 34px; height: 34px;
+  background: rgba(37,99,235,0.15);
+  border: 1px solid rgba(37,99,235,0.25);
+  border-radius: 9px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.9rem; color: var(--accent);
+  flex-shrink: 0;
+}
+.sidebar-section { padding: 1.1rem 0.75rem 0.4rem; }
+.sidebar-label {
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--txt3);
+  padding: 0 0.65rem;
+  margin-bottom: 0.35rem;
+}
+.sidebar-link {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.58rem 0.7rem;
+  border-radius: 9px;
+  color: var(--txt2);
+  text-decoration: none;
+  font-size: 0.81rem;
+  font-weight: 500;
+  margin-bottom: 2px;
+  transition: all 0.18s;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.sidebar-link i { font-size: 0.93rem; width: 18px; text-align: center; flex-shrink: 0; }
+.sidebar-link:hover,
+.sidebar-link.active {
+  background: rgba(37,99,235,0.1);
+  color: var(--txt);
+  border-color: rgba(37,99,235,0.2);
+}
+.sidebar-link.active { color: #60a5fa; }
+.badge-pill {
+  margin-left: auto;
+  background: rgba(37,99,235,0.15);
+  color: #60a5fa;
+  font-size: 0.6rem;
+  font-weight: 700;
+  padding: 0.14rem 0.44rem;
+  border-radius: 20px;
+  flex-shrink: 0;
+}
+.account-group { position: relative; }
+.account-toggle { cursor: pointer; }
+.account-toggle .chevron { transition: transform 0.2s; margin-left: auto; flex-shrink: 0; }
+.account-dropdown {
+  display: none;
+  margin-left: 0.8rem;
+  margin-top: 0.15rem;
+  border-left: 1px solid var(--border);
+  padding-left: 0.6rem;
+}
+.account-group:hover .account-dropdown,
+.account-group:focus-within .account-dropdown { display: block; }
+.account-group:hover .chevron { transform: rotate(180deg); }
+.sidebar-footer {
+  margin-top: auto;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.7rem;
+  color: var(--txt3);
+  text-align: center;
+  flex-shrink: 0;
+}
+
+/* ─── Sidebar Overlay ─── */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(3px);
+  z-index: 190;
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.sidebar-overlay.open { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════ */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ═══════════════════════════════════════════
+   TOP BAR
+═══════════════════════════════════════════ */
+.topbar {
+  height: var(--topbar-h);
+  background: rgba(8,9,16,0.95);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.4rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  flex-shrink: 0;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+}
+.sidebar-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border);
+  color: var(--txt2);
+  border-radius: 8px;
+  padding: 0.38rem 0.55rem;
+  cursor: pointer;
+  font-size: 1.1rem;
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.sidebar-toggle:hover { border-color: rgba(37,99,235,0.4); color: var(--txt); }
+.topbar-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--txt);
+  white-space: nowrap;
+}
+.topbar-sub {
+  font-size: 0.7rem;
+  color: var(--txt3);
+  margin-top: 1px;
+  white-space: nowrap;
+}
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  flex-shrink: 0;
+}
+
+/* ─── Buttons ─── */
+.btn-accent {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 9px;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.18s;
+  box-shadow: 0 3px 14px var(--accent-glow);
+  white-space: nowrap;
+}
+.btn-accent:hover { background: var(--accentH); transform: translateY(-1px); }
+.btn-ghost {
+  background: var(--elevated);
+  color: var(--txt2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 0.48rem 0.9rem;
+  font-size: 0.79rem;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.18s;
+  white-space: nowrap;
+}
+.btn-ghost:hover { border-color: rgba(37,99,235,0.4); color: var(--txt); }
+
+/* ═══════════════════════════════════════════
+   PAGE BODY
+═══════════════════════════════════════════ */
+.page-body {
+  padding: 1.4rem;
+  flex: 1;
+}
+
+/* ─── Page header row ─── */
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.3rem;
+  flex-wrap: wrap;
+}
+.page-header-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+}
+.back-btn {
+  width: 34px; height: 34px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--txt2);
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  font-size: 0.9rem;
+  transition: all 0.15s;
+  flex-shrink: 0;
+}
+.back-btn:hover { border-color: rgba(37,99,235,0.4); color: var(--txt); }
+.page-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 1.2rem;
+  color: var(--txt);
+}
+.order-count-badge {
+  background: rgba(37,99,235,0.12);
+  color: #60a5fa;
+  border: 1px solid rgba(37,99,235,0.2);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.6rem;
+  border-radius: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   FILTER BAR
+═══════════════════════════════════════════ */
+.filter-bar {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+  position: relative;
+}
+.filter-bar::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, transparent, rgba(37,99,235,0.3), transparent);
+}
+.filter-input,
+.filter-select {
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--txt);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.8rem;
+  padding: 0.48rem 0.85rem;
+  outline: none;
+  transition: border-color 0.18s;
+  height: 36px;
+}
+.filter-input { flex: 1; min-width: 180px; max-width: 300px; }
+.filter-input::placeholder { color: var(--txt3); }
+.filter-select { min-width: 150px; cursor: pointer; }
+.filter-input:focus,
+.filter-select:focus { border-color: rgba(37,99,235,0.5); }
+.filter-select option { background: var(--elevated); }
+
+/* ── Active filter chips ── */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+}
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  background: rgba(37,99,235,0.1);
+  border: 1px solid rgba(37,99,235,0.2);
+  color: #60a5fa;
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.22rem 0.6rem;
+  border-radius: 20px;
+}
+
+/* ═══════════════════════════════════════════
+   RESULTS META
+═══════════════════════════════════════════ */
+.results-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.results-text {
+  font-size: 0.75rem;
+  color: var(--txt3);
+}
+.results-text strong { color: var(--txt2); }
+
+/* ═══════════════════════════════════════════
+   TABLE CARD
+═══════════════════════════════════════════ */
+.table-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 1.2rem;
+}
+.table-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(37,99,235,0.3), transparent);
+}
+.table-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 700px;
+}
+.orders-table thead th {
+  background: var(--elevated);
+  color: var(--txt3);
+  font-size: 0.64rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.orders-table thead th:first-child { padding-left: 1.2rem; }
+.orders-table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+.orders-table tbody tr:last-child { border: none; }
+.orders-table tbody tr:hover { background: rgba(37,99,235,0.04); }
+.orders-table td {
+  padding: 0.85rem 1rem;
+  vertical-align: middle;
+}
+.orders-table td:first-child { padding-left: 1.2rem; }
+
+/* Cell styles */
+.td-order   { font-size: 0.8rem; font-weight: 700; color: #60a5fa; }
+.td-name    { font-size: 0.8rem; font-weight: 600; color: var(--txt); margin-bottom: 0.1rem; }
+.td-sub     { font-size: 0.67rem; color: var(--txt3); }
+.td-loc     { font-size: 0.78rem; color: var(--txt2); margin-bottom: 0.1rem; }
+.td-coords  { font-size: 0.67rem; color: var(--txt3); }
+.td-amt     { font-size: 0.82rem; font-weight: 700; color: var(--txt); }
+.td-date    { font-size: 0.73rem; color: var(--txt3); white-space: nowrap; }
+
+/* ─── Status badges ─── */
+.badge-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 20px;
+  white-space: nowrap;
+  text-transform: capitalize;
+}
+.badge-status-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.badge-status-pending    { background:rgba(245,158,11,0.12); color:#f59e0b; border:1px solid rgba(245,158,11,0.2); }
+.badge-status-confirmed  { background:rgba(37,99,235,0.12);  color:#60a5fa; border:1px solid rgba(37,99,235,0.2); }
+.badge-status-processing { background:rgba(139,92,246,0.12); color:#a78bfa; border:1px solid rgba(139,92,246,0.2); }
+.badge-status-shipped    { background:rgba(6,182,212,0.12);  color:#22d3ee; border:1px solid rgba(6,182,212,0.2); }
+.badge-status-delivered  { background:rgba(16,185,129,0.12); color:#34d399; border:1px solid rgba(16,185,129,0.2); }
+.badge-status-cancelled  { background:rgba(239,68,68,0.12);  color:#f87171; border:1px solid rgba(239,68,68,0.2); }
+
+/* ─── Action icon button ─── */
+.btn-icon {
+  width: 30px; height: 30px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--txt2);
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  font-size: 0.8rem;
+  transition: all 0.15s;
+}
+.btn-icon:hover { border-color: rgba(37,99,235,0.4); color: var(--accent); }
+
+/* ─── Empty state ─── */
+.empty-state {
+  text-align: center;
+  padding: 3.5rem 1rem;
+}
+.empty-icon {
+  font-size: 2.5rem;
+  color: var(--txt3);
+  margin-bottom: 0.75rem;
+}
+.empty-text {
+  font-size: 0.85rem;
+  color: var(--txt3);
+  margin-bottom: 1rem;
+}
+
+/* ═══════════════════════════════════════════
+   PAGINATION
+═══════════════════════════════════════════ */
+.pagination-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  padding: 0.5rem 0 0.25rem;
+}
+.page-btn {
+  min-width: 34px; height: 34px;
+  background: var(--elevated);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--txt2);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 600;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-decoration: none;
+  padding: 0 0.55rem;
+  transition: all 0.15s;
+  cursor: pointer;
+}
+.page-btn:hover { border-color: rgba(37,99,235,0.4); color: var(--txt); }
+.page-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  box-shadow: 0 3px 10px var(--accent-glow);
+}
+.page-btn.disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+.page-ellipsis {
+  color: var(--txt3);
+  font-size: 0.78rem;
+  padding: 0 0.2rem;
+}
+
+/* ═══════════════════════════════════════════
+   BOTTOM NAV (mobile)
+═══════════════════════════════════════════ */
+.bottom-nav {
+  display: none;
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  z-index: 150;
+  background: rgba(14,16,23,0.97);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border);
+  height: var(--bnav-h);
+  padding: 0 0.25rem;
+  align-items: stretch;
+  justify-content: space-around;
+}
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.18rem;
+  text-decoration: none;
+  color: var(--txt3);
+  font-size: 0.6rem;
+  font-weight: 600;
+  padding: 0.3rem 0.2rem;
+  border-radius: 10px;
+  transition: all 0.18s;
+  position: relative;
+  min-width: 0;
+}
+.bottom-nav-item i { font-size: 1.15rem; }
+.bottom-nav-item span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.bottom-nav-item:hover,
+.bottom-nav-item.active { color: #60a5fa; background: rgba(37,99,235,0.08); }
+.bnav-badge {
+  position: absolute;
+  top: 4px; right: calc(50% - 18px);
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.52rem; font-weight: 800;
+  min-width: 16px; height: 16px;
+  padding: 0 3px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════ */
+@media (max-width: 1024px) {
+  .sidebar { transform: translateX(-100%); }
+  .sidebar.open { transform: translateX(0); box-shadow: 6px 0 40px rgba(0,0,0,0.5); }
+  .sidebar-overlay { display: block; pointer-events: none; }
+  .sidebar-overlay.open { pointer-events: auto; }
+  .main-content { margin-left: 0; }
+  .sidebar-toggle { display: flex; }
+  .bottom-nav { display: flex; }
+  .page-body { padding-bottom: calc(var(--bnav-h) + 1.2rem); }
+}
+@media (max-width: 768px) {
+  .topbar { padding: 0 1rem; }
+  .page-body { padding: 1rem; padding-bottom: calc(var(--bnav-h) + 1.2rem); }
+  .filter-input { max-width: 100%; }
+  .topbar-actions .btn-ghost { display: none; }
+  /* Stack filter bar vertically */
+  .filter-bar { flex-direction: column; align-items: stretch; }
+  .filter-input,
+  .filter-select { width: 100%; max-width: 100%; }
+  /* Hide less-critical table columns */
+  .col-coords { display: none; }
+  .col-email  { display: none; }
+}
+@media (max-width: 480px) {
+  .topbar-sub { display: none; }
+  .topbar-title { font-size: 0.88rem; }
+  .page-title { font-size: 1rem; }
+  .orders-table thead th,
+  .orders-table td { padding: 0.65rem 0.75rem; }
+  .orders-table td:first-child { padding-left: 0.75rem; }
+  /* Hide date column too on very small */
+  .col-location { display: none; }
+}
+@media (max-width: 360px) {
+  .bottom-nav-item { font-size: 0.55rem; }
+  .bottom-nav-item i { font-size: 1.05rem; }
+}
+@media (max-height: 500px) {
+  .sidebar { overflow-y: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- Sidebar overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<div class="dash-wrapper">
+
+  <!-- ══════════════════════════════════
+       SIDEBAR
+  ══════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+
+    <a href="{% url 'home' %}" class="sidebar-logo">
+      <div class="logo-icon"><i class="bi bi-phone-fill"></i></div>
+      <span class="logo-text">All Device<span>.</span></span>
+    </a>
+
+    <!-- Main -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Main</div>
+
+      {% if request.user.is_staff %}
+      <a href="{% url 'admin_dashboard' %}" class="sidebar-link">
+        <i class="bi bi-speedometer2"></i>
+        <span class="link-text">Dashboard</span>
+      </a>
+      <a href="{% url 'admin_orders' %}" class="sidebar-link active">
+        <i class="bi bi-bag-check"></i>
+        <span class="link-text">Orders</span>
+        {% if pending_orders %}<span class="badge-pill">{{ pending_orders }}</span>{% endif %}
+      </a>
+      {% endif %}
+
+      <a href="{% url 'product_list' %}" class="sidebar-link">
+        <i class="bi bi-grid"></i>
+        <span class="link-text">Products</span>
+      </a>
+
+      {% if request.user.is_staff %}
+      <a href="{% url 'product_upload' %}" class="sidebar-link">
+        <i class="bi bi-plus-circle"></i>
+        <span class="link-text">Add Product</span>
+      </a>
+      {% endif %}
+    </div>
+
+    <!-- Management -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Management</div>
+      <a href="{% url 'track_order' %}" class="sidebar-link">
+        <i class="bi bi-truck"></i>
+        <span class="link-text">Track Orders</span>
+      </a>
+    </div>
+
+    <!-- Store -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Store</div>
+      <a href="{% url 'cart' %}" class="sidebar-link">
+        <i class="bi bi-bag"></i>
+        <span class="link-text">Cart</span>
+      </a>
+    </div>
+
+    <!-- Account -->
+    <div class="sidebar-section">
+      <div class="sidebar-label">Account</div>
+      <div class="account-group">
+        <a href="#" class="sidebar-link account-toggle" onclick="return false">
+          <i class="bi bi-person-circle"></i>
+          <span class="link-text">Account</span>
+          <i class="bi bi-chevron-down chevron" style="font-size:0.7rem;margin-left:auto;"></i>
+        </a>
+        <div class="account-dropdown">
+          <a href="{% url 'signin' %}" class="sidebar-link">
+            <i class="bi bi-box-arrow-in-right"></i>
+            <span class="link-text">Sign In</span>
+          </a>
+          <a href="{% url 'signup' %}" class="sidebar-link">
+            <i class="bi bi-person-plus"></i>
+            <span class="link-text">Sign Up</span>
+          </a>
+          {% if request.user.is_authenticated %}
+          <a href="{% url 'logout' %}" class="sidebar-link">
+            <i class="bi bi-box-arrow-right"></i>
+            <span class="link-text">Logout</span>
+          </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-footer">All Device Store &copy; 2025</div>
+  </aside>
+
+  <!-- ══════════════════════════════════
+       BOTTOM NAV
+  ══════════════════════════════════ -->
+  <nav class="bottom-nav" id="bottomNav">
+    <a href="{% url 'product_list' %}" class="bottom-nav-item" data-label="Products">
+      <i class="bi bi-grid"></i>
+      <span>Products</span>
+    </a>
+    <a href="{% url 'track_order' %}" class="bottom-nav-item" data-label="Track">
+      <i class="bi bi-truck"></i>
+      <span>Track</span>
+    </a>
+    <a href="{% url 'cart' %}" class="bottom-nav-item" data-label="Cart">
+      <i class="bi bi-bag"></i>
+      <span>Cart</span>
+    </a>
+    {% if request.user.is_authenticated %}
+    <a href="{% url 'logout' %}" class="bottom-nav-item" data-label="Logout">
+      <i class="bi bi-box-arrow-right"></i>
+      <span>Logout</span>
+    </a>
+    {% else %}
+    <a href="{% url 'signin' %}" class="bottom-nav-item" data-label="Account">
+      <i class="bi bi-person-circle"></i>
+      <span>Account</span>
+    </a>
+    {% endif %}
+    {% if request.user.is_staff %}
+    <a href="{% url 'admin_dashboard' %}" class="bottom-nav-item" data-label="Dashboard">
+      <i class="bi bi-speedometer2"></i>
+      <span>Dash</span>
+      {% if pending_orders %}<span class="bnav-badge">{{ pending_orders }}</span>{% endif %}
+    </a>
+    <a href="{% url 'product_upload' %}" class="bottom-nav-item" data-label="Add">
+      <i class="bi bi-plus-circle"></i>
+      <span>Add</span>
+    </a>
+    {% endif %}
+  </nav>
+
+  <!-- ══════════════════════════════════
+       MAIN CONTENT
+  ══════════════════════════════════ -->
+  <div class="main-content">
+
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button class="sidebar-toggle" onclick="openSidebar()" aria-label="Open menu">
+          <i class="bi bi-list"></i>
+        </button>
+        <div>
+          <div class="topbar-title">Order Management</div>
+          <div class="topbar-sub">All Device Store &middot; Admin</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a href="{% url 'admin_dashboard' %}" class="btn-ghost">
+          <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+        </a>
+        <a href="{% url 'product_upload' %}" class="btn-accent">
+          <i class="bi bi-plus-lg"></i><span>Add Product</span>
+        </a>
+      </div>
+    </header>
+
+    <div class="page-body">
+
+      <!-- ── Page Header ── -->
+      <div class="page-header">
+        <div class="page-header-left">
+          <a href="{% url 'admin_dashboard' %}" class="back-btn" title="Back to Dashboard">
+            <i class="bi bi-arrow-left"></i>
+          </a>
+          <div>
+            <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+              <h1 class="page-title">All Orders</h1>
+              <span class="order-count-badge">{{ page_obj.paginator.count }} total</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── Active Filter Chips ── -->
+      {% if request.GET.q or selected_status %}
+      <div class="filter-chips">
+        {% if request.GET.q %}
+        <span class="filter-chip"><i class="bi bi-search"></i> "{{ request.GET.q }}"</span>
+        {% endif %}
+        {% if selected_status %}
+        <span class="filter-chip"><i class="bi bi-funnel"></i> {{ selected_status }}</span>
+        {% endif %}
+        <a href="{% url 'admin_orders' %}" class="filter-chip" style="text-decoration:none;color:#f87171;border-color:rgba(239,68,68,0.25);background:rgba(239,68,68,0.08);">
+          <i class="bi bi-x-circle"></i> Clear filters
+        </a>
+      </div>
+      {% endif %}
+
+      <!-- ── Filter Bar ── -->
+      <form class="filter-bar" method="get" id="filterForm">
+        <input
+          class="filter-input"
+          type="text"
+          name="q"
+          placeholder="&#xF52A;  Search order, customer, city…"
+          value="{{ request.GET.q }}"
+          autocomplete="off"
+        />
+        <select class="filter-select" name="status" onchange="this.form.submit()">
+          <option value="">All Statuses</option>
+          {% for value, label in status_choices %}
+          <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <button class="btn-accent" type="submit" style="height:36px;">
+          <i class="bi bi-search"></i><span>Search</span>
+        </button>
+        {% if request.GET.q or selected_status %}
+        <a href="{% url 'admin_orders' %}" class="btn-ghost" style="height:36px;">
+          <i class="bi bi-x"></i><span>Clear</span>
+        </a>
+        {% endif %}
+      </form>
+
+      <!-- ── Results Meta ── -->
+      <div class="results-meta">
+        <span class="results-text">
+          Showing <strong>{{ page_obj.start_index }}–{{ page_obj.end_index }}</strong>
+          of <strong>{{ page_obj.paginator.count }}</strong> orders
+          {% if selected_status %}· filtered by <strong>{{ selected_status }}</strong>{% endif %}
+        </span>
+        <span class="results-text">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+      </div>
+
+      <!-- ── Orders Table ── -->
+      <div class="table-card">
+        <div class="table-scroll">
+          <table class="orders-table">
+            <thead>
+              <tr>
+                <th>Order</th>
+                <th>Customer</th>
+                <th class="col-location">Location</th>
+                <th class="col-coords">Coordinates</th>
+                <th>Total</th>
+                <th class="col-email">Date</th>
+                <th>Status</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for order in page_obj %}
+              <tr>
+                <td>
+                  <span class="td-order">{{ order.order_number }}</span>
+                </td>
+                <td>
+                  <div class="td-name">{{ order.customer_name }}</div>
+                  <div class="td-sub col-email">{{ order.customer_phone }}</div>
+                </td>
+                <td class="col-location">
+                  <div class="td-loc">{{ order.city }}{% if order.state %}, {{ order.state }}{% endif %}</div>
+                  <div class="td-sub">{{ order.country }}</div>
+                </td>
+                <td class="col-coords">
+                  {% if order.latitude and order.longitude %}
+                  <span class="td-coords"><i class="bi bi-geo-alt" style="color:#60a5fa;margin-right:3px;"></i>{{ order.latitude|floatformat:4 }}, {{ order.longitude|floatformat:4 }}</span>
+                  {% else %}
+                  <span class="td-sub">—</span>
+                  {% endif %}
+                </td>
+                <td>
+                  <span class="td-amt">₦{{ order.total_amount }}</span>
+                </td>
+                <td class="col-email">
+                  <span class="td-date">{{ order.order_date|date:"d M Y" }}</span>
+                </td>
+                <td>
+                  <span class="badge-status badge-status-{{ order.status }}">
+                    <span class="badge-status-dot"></span>
+                    {{ order.get_status_display }}
+                  </span>
+                </td>
+                <td>
+                  <a href="{% url 'admin_order_detail' order.order_number %}" class="btn-icon" title="View order">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="8">
+                  <div class="empty-state">
+                    <div class="empty-icon"><i class="bi bi-inbox"></i></div>
+                    <div class="empty-text">
+                      {% if request.GET.q or selected_status %}
+                        No orders match your search criteria.
+                      {% else %}
+                        No orders yet.
+                      {% endif %}
+                    </div>
+                    {% if request.GET.q or selected_status %}
+                    <a href="{% url 'admin_orders' %}" class="btn-ghost" style="font-size:0.78rem;">
+                      <i class="bi bi-x-circle"></i> Clear filters
+                    </a>
+                    {% endif %}
+                  </div>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- ── Pagination ── -->
+      {% if page_obj.has_other_pages %}
+      <div class="pagination-wrap">
+
+        {% if page_obj.has_previous %}
+        <a class="page-btn" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+          <i class="bi bi-chevron-left"></i>
+        </a>
+        {% else %}
+        <span class="page-btn disabled"><i class="bi bi-chevron-left"></i></span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <span class="page-btn active">{{ num }}</span>
+          {% elif num == 1 or num == page_obj.paginator.num_pages or num >= page_obj.number|add:"-2" and num <= page_obj.number|add:"2" %}
+            <a class="page-btn" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">{{ num }}</a>
+          {% elif num == page_obj.number|add:"-3" or num == page_obj.number|add:"3" %}
+            <span class="page-ellipsis">…</span>
+          {% endif %}
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+        <a class="page-btn" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}{% if selected_status %}&status={{ selected_status }}{% endif %}">
+          <i class="bi bi-chevron-right"></i>
+        </a>
+        {% else %}
+        <span class="page-btn disabled"><i class="bi bi-chevron-right"></i></span>
+        {% endif %}
+
+      </div>
+      {% endif %}
+
+    </div><!-- /page-body -->
+  </div><!-- /main-content -->
+</div><!-- /dash-wrapper -->
+
+<script>
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open');
+  const ov = document.getElementById('sidebarOverlay');
+  ov.style.display = 'block';
+  ov.classList.add('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebarOverlay').classList.remove('open');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSidebar(); });
+
+/* Preserve search query in pagination when status filter is active */
+document.querySelectorAll('.bottom-nav-item').forEach(link => {
+  link.addEventListener('click', function() {
+    document.querySelectorAll('.bottom-nav-item').forEach(l => l.classList.remove('active'));
+    this.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>

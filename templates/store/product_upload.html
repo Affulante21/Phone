@@ -1,0 +1,1214 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&display=swap" rel="stylesheet"/>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:       #080910;
+    --bg2:      #0e1017;
+    --card:     #121520;
+    --elevated: #181c2a;
+    --accent:   #2563eb;
+    --accentH:  #1d4ed8;
+    --txt:      #eef2f8;
+    --txt2:     #94a3b8;
+    --txt3:     #4a5568;
+    --success:  #10b981;
+    --danger:   #ef4444;
+    --warn:     #f59e0b;
+    --border:   rgba(255,255,255,0.07);
+    --radius:   14px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--txt);
+    min-height: 100vh;
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--elevated); border-radius: 4px; }
+
+  /* ── PAGE SHELL ─────────────────────────────── */
+  .upload-page {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 0 0 80px;
+  }
+
+  /* ── TOP HEADER ────────────────────────────── */
+  .page-header {
+    width: 100%;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 1.5rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(12px);
+  }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    text-decoration: none;
+  }
+  .brand-logo .logo-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--accent), var(--accentH));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(37,99,235,0.4);
+    flex-shrink: 0;
+  }
+  .brand-logo .logo-text {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1rem;
+    color: var(--txt);
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+  }
+  .brand-logo .logo-text span { color: var(--accent); }
+  .header-divider {
+    width: 1px;
+    height: 22px;
+    background: var(--border);
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.9rem;
+    color: var(--txt2);
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+  .page-title i { color: var(--accent); }
+  .header-right { margin-left: auto; }
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--txt2);
+    text-decoration: none;
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.45rem 0.9rem;
+    border-radius: 9px;
+    transition: all 0.18s;
+    white-space: nowrap;
+  }
+  .back-btn:hover { color: var(--txt); border-color: rgba(255,255,255,0.15); }
+
+  /* ── WIZARD CONTAINER ──────────────────────── */
+  .wizard-wrap {
+    width: 100%;
+    max-width: 700px;
+    padding: 2rem 1rem 0;
+  }
+
+  /* ── STEP PROGRESS ─────────────────────────── */
+  .step-progress {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    position: relative;
+    flex: 1;
+  }
+
+  .step-connector {
+    position: absolute;
+    top: 18px;
+    left: 50%;
+    right: -50%;
+    height: 2px;
+    background: var(--elevated);
+    z-index: 0;
+    transition: background 0.4s;
+  }
+  .step-connector.done { background: var(--accent); }
+
+  .step-bubble {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    background: var(--elevated);
+    border: 2px solid var(--elevated);
+    color: var(--txt3);
+    z-index: 1;
+    transition: all 0.3s ease;
+    position: relative;
+  }
+  .step-bubble.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.2);
+  }
+  .step-bubble.done {
+    background: rgba(37,99,235,0.15);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .step-label {
+    font-size: 0.6rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--txt3);
+    transition: color 0.3s;
+    text-align: center;
+    white-space: nowrap;
+  }
+  .step-label.active { color: var(--accent); }
+  .step-label.done   { color: var(--txt2); }
+
+  @media (max-width: 480px) {
+    .step-label { font-size: 0.52rem; letter-spacing: 0.04em; }
+    .step-bubble { width: 30px; height: 30px; font-size: 0.72rem; }
+    .step-connector { top: 15px; }
+  }
+
+  /* ── WIZARD CARD ───────────────────────────── */
+  .wizard-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.03);
+  }
+
+  .wizard-card-header {
+    padding: 1.5rem 1.75rem 1.2rem;
+    border-bottom: 1px solid var(--border);
+    background: linear-gradient(135deg, rgba(37,99,235,0.07) 0%, transparent 60%);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  .card-header-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: rgba(37,99,235,0.12);
+    border: 1px solid rgba(37,99,235,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.1rem;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+  .card-header-text h3 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--txt);
+    margin-bottom: 0.15rem;
+  }
+  .card-header-text p {
+    font-size: 0.75rem;
+    color: var(--txt3);
+  }
+  .step-counter {
+    margin-left: auto;
+    background: rgba(37,99,235,0.1);
+    border: 1px solid rgba(37,99,235,0.2);
+    color: var(--accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 0.3rem 0.7rem;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .wizard-card-body {
+    padding: 1.75rem;
+  }
+
+  @media (max-width: 480px) {
+    .wizard-card-header { padding: 1.2rem 1.1rem 1rem; }
+    .wizard-card-body   { padding: 1.25rem 1rem; }
+  }
+
+  /* ── FORM CONTROLS ─────────────────────────── */
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1.1rem;
+  }
+  .field-group.two-col { grid-template-columns: 1fr 1fr; }
+  .field-group.three-col { grid-template-columns: 1fr 1fr 1fr; }
+
+  @media (max-width: 600px) {
+    .field-group.two-col   { grid-template-columns: 1fr; }
+    .field-group.three-col { grid-template-columns: 1fr; }
+  }
+  @media (min-width: 601px) and (max-width: 768px) {
+    .field-group.three-col { grid-template-columns: 1fr 1fr; }
+  }
+
+  .field-label {
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--txt3);
+    margin-bottom: 0.5rem;
+  }
+  .field-label .req { color: var(--danger); margin-left: 2px; }
+
+  .f-input, .f-select, .f-textarea {
+    width: 100%;
+    background: var(--elevated);
+    border: 1px solid rgba(255,255,255,0.07);
+    color: var(--txt);
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    padding: 0.72rem 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+  }
+  .f-input::placeholder, .f-textarea::placeholder { color: var(--txt3); }
+  .f-input:focus, .f-select:focus, .f-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.22);
+  }
+  .f-select { cursor: pointer; }
+  .f-select option { background: var(--elevated); }
+  .f-textarea { resize: vertical; min-height: 110px; }
+
+  .f-input-group {
+    display: flex;
+    align-items: center;
+    background: var(--elevated);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .f-input-group:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(37,99,235,0.22);
+  }
+  .f-input-prefix {
+    padding: 0 0.75rem;
+    font-size: 0.85rem;
+    color: var(--txt2);
+    border-right: 1px solid rgba(255,255,255,0.07);
+    height: 100%;
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+    font-weight: 500;
+  }
+  .f-input-group .f-input {
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+    background: transparent;
+  }
+  .f-input-group .f-input:focus { box-shadow: none; }
+
+  /* Checkbox toggle */
+  .check-field {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.85rem 1rem;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: border-color 0.2s;
+    user-select: none;
+  }
+  .check-field:hover { border-color: rgba(37,99,235,0.3); }
+  .check-field input[type="checkbox"] { display: none; }
+  .check-visual {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid var(--txt3);
+    background: transparent;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+  .check-visual i { font-size: 0.7rem; color: #fff; opacity: 0; transition: opacity 0.2s; }
+  .check-field.checked .check-visual {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-field.checked .check-visual i { opacity: 1; }
+  .check-text { font-size: 0.82rem; font-weight: 500; color: var(--txt2); }
+  .check-text strong { display: block; color: var(--txt); font-size: 0.85rem; }
+
+  /* ── IMAGE / VIDEO UPLOAD ──────────────────── */
+  .upload-zone {
+    border: 2px dashed rgba(255,255,255,0.1);
+    border-radius: 12px;
+    background: rgba(37,99,235,0.03);
+    padding: 2rem 1rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .upload-zone:hover, .upload-zone.drag-over {
+    border-color: rgba(37,99,235,0.4);
+    background: rgba(37,99,235,0.07);
+  }
+  .upload-zone input[type="file"] {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    cursor: pointer;
+    width: 100%;
+    height: 100%;
+  }
+  .upload-icon {
+    font-size: 2rem;
+    color: var(--txt3);
+    margin-bottom: 0.75rem;
+    transition: color 0.2s;
+  }
+  .upload-zone:hover .upload-icon { color: var(--accent); }
+  .upload-zone p { font-size: 0.82rem; color: var(--txt3); line-height: 1.5; }
+  .upload-zone p strong { color: var(--accent); }
+  .upload-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    margin-top: 0.75rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--txt3);
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    padding: 0.25rem 0.7rem;
+    border-radius: 20px;
+  }
+
+  .image-preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 0.6rem;
+    margin-top: 1rem;
+  }
+  .preview-item {
+    position: relative;
+    border-radius: 10px;
+    overflow: hidden;
+    aspect-ratio: 1;
+    border: 2px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .preview-item.primary { border-color: var(--accent); }
+  .preview-item img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .preview-primary-badge {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    text-align: center;
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.55rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 0;
+  }
+
+  .video-file-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+  .video-file-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0.55rem 0.8rem;
+    font-size: 0.78rem;
+    color: var(--txt2);
+  }
+  .video-file-item i { color: var(--accent); }
+
+  /* ── SPECS ─────────────────────────────────── */
+  .spec-rows { display: flex; flex-direction: column; gap: 0.6rem; }
+  .spec-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 36px;
+    gap: 0.5rem;
+    align-items: center;
+  }
+  @media (max-width: 440px) {
+    .spec-row { grid-template-columns: 1fr; gap: 0.4rem; }
+    .spec-row .spec-delete { display: none; }
+  }
+  .spec-delete-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 8px;
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.18);
+    color: var(--danger);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.18s;
+    flex-shrink: 0;
+  }
+  .spec-delete-btn:hover { background: rgba(239,68,68,0.18); }
+
+  .add-spec-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+    background: rgba(37,99,235,0.08);
+    border: 1px dashed rgba(37,99,235,0.3);
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: all 0.18s;
+  }
+  .add-spec-btn:hover { background: rgba(37,99,235,0.14); }
+
+  /* ── SUMMARY (final step) ──────────────────── */
+  .summary-block {
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 0.75rem;
+  }
+  .summary-block h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--txt3);
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+  .summary-block h4 i { color: var(--accent); }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 1rem;
+    padding: 0.45rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    font-size: 0.82rem;
+  }
+  .summary-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .summary-row .s-key { color: var(--txt3); flex-shrink: 0; }
+  .summary-row .s-val { color: var(--txt); text-align: right; font-weight: 500; word-break: break-word; }
+  .summary-row .s-val.price {
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+
+  /* ── STEP ACTIONS ──────────────────────────── */
+  .step-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem 1.75rem;
+    border-top: 1px solid var(--border);
+    background: rgba(255,255,255,0.015);
+  }
+
+  @media (max-width: 480px) {
+    .step-actions { padding: 1rem; }
+  }
+
+  .btn-prev {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--elevated);
+    border: 1px solid var(--border);
+    color: var(--txt2);
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 0.65rem 1.2rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    font-family: 'DM Sans', sans-serif;
+  }
+  .btn-prev:hover { color: var(--txt); border-color: rgba(255,255,255,0.15); }
+  .btn-prev:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-next {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: var(--accent);
+    border: none;
+    color: #fff;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 0.65rem 1.4rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 4px 16px rgba(37,99,235,0.35);
+    font-family: 'DM Sans', sans-serif;
+    margin-left: auto;
+  }
+  .btn-next:hover { background: var(--accentH); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(37,99,235,0.45); }
+
+  .btn-submit {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: linear-gradient(135deg, #10b981, #059669);
+    border: none;
+    color: #fff;
+    font-size: 0.85rem;
+    font-weight: 700;
+    padding: 0.75rem 1.75rem;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.18s;
+    box-shadow: 0 4px 16px rgba(16,185,129,0.35);
+    font-family: 'DM Sans', sans-serif;
+    margin-left: auto;
+  }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 6px 22px rgba(16,185,129,0.45); }
+
+  /* Step visibility */
+  .step-panel { display: none; }
+  .step-panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .step-panel.active { animation: fadeIn 0.25s ease; }
+
+  /* ── ALERTS ────────────────────────────────── */
+  .alert {
+    padding: 0.85rem 1rem;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    margin-bottom: 1.25rem;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.6rem;
+  }
+  .alert-danger {
+    background: rgba(239,68,68,0.08);
+    border: 1px solid rgba(239,68,68,0.2);
+    color: #fca5a5;
+  }
+  .alert-success {
+    background: rgba(16,185,129,0.08);
+    border: 1px solid rgba(16,185,129,0.2);
+    color: #6ee7b7;
+  }
+  .alert ul { padding-left: 1rem; margin: 0; }
+  .alert-close { margin-left: auto; background: none; border: none; color: inherit; cursor: pointer; opacity: 0.6; transition: opacity 0.15s; }
+  .alert-close:hover { opacity: 1; }
+
+  /* ── PROGRESS BAR ──────────────────────────── */
+  .wizard-progress-bar {
+    height: 3px;
+    background: var(--elevated);
+    border-radius: 3px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+  .wizard-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #60a5fa);
+    border-radius: 3px;
+    transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+  }
+</style>
+
+<div class="upload-page">
+
+  <!-- Header -->
+  <header class="page-header">
+    <a href="{% url 'home' %}" class="brand-logo">
+      <div class="logo-icon"><i class="bi bi-phone-fill"></i></div>
+      <span class="logo-text">All Device <span>Store</span></span>
+    </a>
+ 
+ 
+  </header>
+
+  <div class="wizard-wrap">
+
+    <!-- Alerts -->
+    {% if errors %}
+    <div class="alert alert-danger">
+      <i class="bi bi-exclamation-circle-fill" style="flex-shrink:0;margin-top:2px;"></i>
+      <div><ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul></div>
+    </div>
+    {% endif %}
+    {% if messages %}
+      {% for msg in messages %}
+      <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill" style="flex-shrink:0;"></i>
+        <span>{{ msg }}</span>
+        <button class="alert-close" onclick="this.closest('.alert').remove()"><i class="bi bi-x"></i></button>
+      </div>
+      {% endfor %}
+    {% endif %}
+
+    <!-- Step indicators -->
+    <div class="step-progress" id="stepProgress">
+      <div class="step-item">
+        <div class="step-bubble active" id="bubble-0">1</div>
+        <span class="step-label active" id="label-0">Basics</span>
+      </div>
+      <div class="step-connector" id="conn-0"></div>
+
+      <div class="step-item">
+        <div class="step-bubble" id="bubble-1">2</div>
+        <span class="step-label" id="label-1">Pricing</span>
+      </div>
+      <div class="step-connector" id="conn-1"></div>
+
+      <div class="step-item">
+        <div class="step-bubble" id="bubble-2">3</div>
+        <span class="step-label" id="label-2">Media</span>
+      </div>
+      <div class="step-connector" id="conn-2"></div>
+
+      <div class="step-item">
+        <div class="step-bubble" id="bubble-3">4</div>
+        <span class="step-label" id="label-3">Specs</span>
+      </div>
+      <div class="step-connector" id="conn-3"></div>
+
+      <div class="step-item">
+        <div class="step-bubble" id="bubble-4">5</div>
+        <span class="step-label" id="label-4">Review</span>
+      </div>
+    </div>
+
+    <!-- Progress fill bar -->
+    <div class="wizard-progress-bar">
+      <div class="wizard-progress-fill" id="progressFill" style="width:20%"></div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" id="wizardForm">
+      {% csrf_token %}
+
+      <!-- Wizard Card -->
+      <div class="wizard-card">
+
+        <!-- ═══ STEP 1: BASIC INFO ═══════════════════════ -->
+        <div class="step-panel active" id="step-0">
+          <div class="wizard-card-header">
+            <div class="card-header-icon"><i class="bi bi-info-circle-fill"></i></div>
+            <div class="card-header-text">
+              <h3>Basic Information</h3>
+              <p>Product name, brand, category and description</p>
+            </div>
+            <span class="step-counter">Step 1 of 5</span>
+          </div>
+          <div class="wizard-card-body">
+            <div class="field-group" style="gap:1.25rem;">
+
+              <div class="field-group two-col">
+                <div>
+                  <label class="field-label">Product Name <span class="req">*</span></label>
+                  <input type="text" name="name" class="f-input" required
+                         value="{{ request.POST.name }}"
+                         placeholder="e.g. iPhone 15 Pro Max 256GB"/>
+                </div>
+                <div>
+                  <label class="field-label">Brand <span class="req">*</span></label>
+                  <input type="text" name="brand" class="f-input"
+                         value="{{ request.POST.brand }}"
+                         placeholder="e.g. Apple"/>
+                </div>
+              </div>
+
+              <div class="field-group two-col">
+                <div>
+                  <label class="field-label">Category <span class="req">*</span></label>
+                  <select name="category" class="f-select" required>
+                    <option value="">— Select Category —</option>
+                    {% for cat in all_categories %}
+                    <option value="{{ cat.id }}"
+                      {% if request.POST.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                      {{ cat.name }}
+                    </option>
+                    {% empty %}
+                    <option disabled>No categories found</option>
+                    {% endfor %}
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label">Condition</label>
+                  <select name="condition" class="f-select">
+                    {% for value, label in conditions %}
+                    <option value="{{ value }}"
+                      {% if request.POST.condition == value %}selected{% endif %}>
+                      {{ label }}
+                    </option>
+                    {% endfor %}
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group two-col">
+                <div>
+                  <label class="field-label">Model Number</label>
+                  <input type="text" name="model_number" class="f-input"
+                         value="{{ request.POST.model_number }}"
+                         placeholder="e.g. MQ0E3LL/A"/>
+                </div>
+                <div>
+                  <label class="field-label">Stock Qty</label>
+                  <input type="number" name="stock" class="f-input"
+                         min="0" value="{{ request.POST.stock|default:'0' }}"/>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Description <span class="req">*</span></label>
+                <textarea name="description" class="f-textarea"
+                          placeholder="Describe the product in detail...">{{ request.POST.description }}</textarea>
+              </div>
+
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn-prev" disabled>
+              <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-next" onclick="nextStep()">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 2: PRICING ══════════════════════════ -->
+        <div class="step-panel" id="step-1">
+          <div class="wizard-card-header">
+            <div class="card-header-icon"><i class="bi bi-tag-fill"></i></div>
+            <div class="card-header-text">
+              <h3>Pricing</h3>
+              <p>Set the price, discount, and featured status</p>
+            </div>
+            <span class="step-counter">Step 2 of 5</span>
+          </div>
+          <div class="wizard-card-body">
+            <div class="field-group" style="gap:1.25rem;">
+
+              <div class="field-group two-col">
+                <div>
+                  <label class="field-label">Price <span class="req">*</span></label>
+                  <div class="f-input-group">
+                    <div class="f-input-prefix">₦</div>
+                    <input type="number" name="price" class="f-input"
+                           step="0.01" min="0" required
+                           value="{{ request.POST.price }}"
+                           placeholder="0.00"/>
+                  </div>
+                </div>
+                <div>
+                  <label class="field-label">Discount Price <span style="color:var(--txt3);text-transform:none;font-weight:400;">(optional)</span></label>
+                  <div class="f-input-group">
+                    <div class="f-input-prefix">₦</div>
+                    <input type="number" name="discount_price" class="f-input"
+                           step="0.01" min="0"
+                           value="{{ request.POST.discount_price }}"
+                           placeholder="0.00"/>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="field-label">Featured Product</label>
+                <label class="check-field {% if request.POST.is_featured %}checked{% endif %}" id="featuredToggle">
+                  <input type="checkbox" name="is_featured" id="isFeatured"
+                         {% if request.POST.is_featured %}checked{% endif %}/>
+                  <div class="check-visual"><i class="bi bi-check2"></i></div>
+                  <div class="check-text">
+                    <strong>Mark as Featured</strong>
+                    Highlighted prominently in the store and product listings
+                  </div>
+                </label>
+              </div>
+
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn-prev" onclick="prevStep()">
+              <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-next" onclick="nextStep()">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 3: MEDIA ════════════════════════════ -->
+        <div class="step-panel" id="step-2">
+          <div class="wizard-card-header">
+            <div class="card-header-icon"><i class="bi bi-images"></i></div>
+            <div class="card-header-text">
+              <h3>Product Media</h3>
+              <p>Upload images and optional video clips</p>
+            </div>
+            <span class="step-counter">Step 3 of 5</span>
+          </div>
+          <div class="wizard-card-body">
+            <div class="field-group" style="gap:1.5rem;">
+
+              <div>
+                <label class="field-label">Product Images</label>
+                <div class="upload-zone" id="imageZone">
+                  <input type="file" name="images" accept="image/*" multiple id="imageInput"/>
+                  <div class="upload-icon"><i class="bi bi-cloud-arrow-up"></i></div>
+                  <p><strong>Click to upload</strong> or drag &amp; drop images here</p>
+                  <p style="margin-top:0.3rem;font-size:0.72rem;">JPG, PNG, WEBP accepted · First image = primary</p>
+                  <span class="upload-badge"><i class="bi bi-images"></i> Multiple allowed</span>
+                </div>
+                <div class="image-preview-grid" id="imagePreview"></div>
+              </div>
+
+              <div>
+                <label class="field-label">Product Videos <span style="color:var(--txt3);text-transform:none;font-weight:400;">(optional)</span></label>
+                <div class="upload-zone" id="videoZone">
+                  <input type="file" name="videos" accept="video/*" multiple id="videoInput"/>
+                  <div class="upload-icon"><i class="bi bi-camera-video"></i></div>
+                  <p><strong>Click to upload</strong> or drag &amp; drop videos here</p>
+                  <p style="margin-top:0.3rem;font-size:0.72rem;">MP4, MOV, WEBM accepted</p>
+                  <span class="upload-badge"><i class="bi bi-camera-video"></i> Multiple allowed</span>
+                </div>
+                <div class="video-file-list" id="videoPreview"></div>
+              </div>
+
+            </div>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn-prev" onclick="prevStep()">
+              <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-next" onclick="nextStep()">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 4: SPECIFICATIONS ═══════════════════ -->
+        <div class="step-panel" id="step-3">
+          <div class="wizard-card-header">
+            <div class="card-header-icon"><i class="bi bi-list-check"></i></div>
+            <div class="card-header-text">
+              <h3>Specifications</h3>
+              <p>Add key / value pairs like Storage → 256 GB</p>
+            </div>
+            <span class="step-counter">Step 4 of 5</span>
+          </div>
+          <div class="wizard-card-body">
+            <div class="spec-rows" id="specRows">
+              <div class="spec-row">
+                <input type="text" name="spec_key" class="f-input" placeholder="e.g. Storage"/>
+                <input type="text" name="spec_value" class="f-input" placeholder="e.g. 256 GB"/>
+                <div style="width:34px;"></div>
+              </div>
+            </div>
+            <button type="button" class="add-spec-btn" id="addSpec">
+              <i class="bi bi-plus-circle"></i> Add Spec
+            </button>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn-prev" onclick="prevStep()">
+              <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button type="button" class="btn-next" onclick="nextStep(); buildSummary();">
+              Next <i class="bi bi-arrow-right"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- ═══ STEP 5: REVIEW & SUBMIT ══════════════════ -->
+        <div class="step-panel" id="step-4">
+          <div class="wizard-card-header">
+            <div class="card-header-icon"><i class="bi bi-clipboard2-check-fill"></i></div>
+            <div class="card-header-text">
+              <h3>Review &amp; Submit</h3>
+              <p>Confirm your product details before uploading</p>
+            </div>
+            <span class="step-counter">Step 5 of 5</span>
+          </div>
+          <div class="wizard-card-body">
+            <div id="summaryContent">
+              <!-- Built dynamically -->
+            </div>
+            <p style="font-size:0.75rem;color:var(--txt3);margin-top:0.5rem;">
+              <i class="bi bi-info-circle me-1"></i>
+              Review everything above. Click Back to make changes or Upload to publish.
+            </p>
+          </div>
+          <div class="step-actions">
+            <button type="button" class="btn-prev" onclick="prevStep()">
+              <i class="bi bi-arrow-left"></i> Back
+            </button>
+            <button type="submit" class="btn-submit">
+              <i class="bi bi-cloud-upload-fill"></i> Upload Product
+            </button>
+          </div>
+        </div>
+
+      </div><!-- .wizard-card -->
+    </form>
+  </div><!-- .wizard-wrap -->
+</div><!-- .upload-page -->
+
+<script>
+  /* ── WIZARD STATE ─────────────────────────── */
+  let currentStep = 0;
+  const totalSteps = 5;
+
+  function updateProgress() {
+    const pct = ((currentStep + 1) / totalSteps) * 100;
+    document.getElementById('progressFill').style.width = pct + '%';
+
+    for (let i = 0; i < totalSteps; i++) {
+      const bubble = document.getElementById('bubble-' + i);
+      const label  = document.getElementById('label-' + i);
+
+      bubble.classList.remove('active', 'done');
+      label.classList.remove('active', 'done');
+
+      if (i < currentStep) {
+        bubble.classList.add('done');
+        bubble.innerHTML = '<i class="bi bi-check2" style="font-size:0.8rem;"></i>';
+        label.classList.add('done');
+      } else if (i === currentStep) {
+        bubble.classList.add('active');
+        bubble.textContent = i + 1;
+        label.classList.add('active');
+      } else {
+        bubble.textContent = i + 1;
+      }
+
+      // connectors
+      const conn = document.getElementById('conn-' + i);
+      if (conn) {
+        conn.classList.toggle('done', i < currentStep);
+      }
+    }
+  }
+
+  function showStep(index) {
+    document.querySelectorAll('.step-panel').forEach((p, i) => {
+      p.classList.toggle('active', i === index);
+    });
+    updateProgress();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function nextStep() {
+    if (currentStep < totalSteps - 1) {
+      currentStep++;
+      showStep(currentStep);
+    }
+  }
+
+  function prevStep() {
+    if (currentStep > 0) {
+      currentStep--;
+      showStep(currentStep);
+    }
+  }
+
+  /* ── SUMMARY BUILDER ──────────────────────── */
+  function buildSummary() {
+    const form = document.getElementById('wizardForm');
+    const get  = n => form.querySelector(`[name="${n}"]`)?.value || '—';
+    const getSelect = n => {
+      const el = form.querySelector(`[name="${n}"]`);
+      return el?.options[el.selectedIndex]?.text || '—';
+    };
+
+    const keys   = [...form.querySelectorAll('[name="spec_key"]')].map(e => e.value).filter(Boolean);
+    const values = [...form.querySelectorAll('[name="spec_value"]')].map(e => e.value).filter(Boolean);
+    const specsHtml = keys.length
+      ? keys.map((k, i) => `<div class="summary-row"><span class="s-key">${k}</span><span class="s-val">${values[i] || '—'}</span></div>`).join('')
+      : '<div class="summary-row"><span class="s-key" style="color:var(--txt3);">None added</span></div>';
+
+    const imageCount = document.getElementById('imageInput').files.length;
+    const videoCount = document.getElementById('videoInput').files.length;
+    const featured = form.querySelector('[name="is_featured"]')?.checked;
+
+    document.getElementById('summaryContent').innerHTML = `
+      <div class="summary-block">
+        <h4><i class="bi bi-info-circle"></i>Basic Info</h4>
+        <div class="summary-row"><span class="s-key">Name</span><span class="s-val">${get('name')}</span></div>
+        <div class="summary-row"><span class="s-key">Brand</span><span class="s-val">${get('brand')}</span></div>
+        <div class="summary-row"><span class="s-key">Category</span><span class="s-val">${getSelect('category')}</span></div>
+        <div class="summary-row"><span class="s-key">Condition</span><span class="s-val">${getSelect('condition')}</span></div>
+        <div class="summary-row"><span class="s-key">Model No.</span><span class="s-val">${get('model_number')}</span></div>
+        <div class="summary-row"><span class="s-key">Stock</span><span class="s-val">${get('stock')} units</span></div>
+      </div>
+      <div class="summary-block">
+        <h4><i class="bi bi-tag"></i>Pricing</h4>
+        <div class="summary-row"><span class="s-key">Price</span><span class="s-val price">₦${Number(get('price') || 0).toLocaleString()}</span></div>
+        <div class="summary-row"><span class="s-key">Discount</span><span class="s-val">${get('discount_price') !== '—' && get('discount_price') ? '₦' + Number(get('discount_price')).toLocaleString() : 'None'}</span></div>
+        <div class="summary-row"><span class="s-key">Featured</span><span class="s-val">${featured ? '✅ Yes' : '—'}</span></div>
+      </div>
+      <div class="summary-block">
+        <h4><i class="bi bi-images"></i>Media</h4>
+        <div class="summary-row"><span class="s-key">Images</span><span class="s-val">${imageCount} file${imageCount !== 1 ? 's' : ''}</span></div>
+        <div class="summary-row"><span class="s-key">Videos</span><span class="s-val">${videoCount} file${videoCount !== 1 ? 's' : ''}</span></div>
+      </div>
+      <div class="summary-block">
+        <h4><i class="bi bi-list-check"></i>Specifications</h4>
+        ${specsHtml}
+      </div>
+    `;
+  }
+
+  /* ── IMAGE PREVIEW ────────────────────────── */
+  document.getElementById('imageInput').addEventListener('change', function () {
+    const grid = document.getElementById('imagePreview');
+    grid.innerHTML = '';
+    [...this.files].forEach((file, i) => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const item = document.createElement('div');
+        item.className = 'preview-item' + (i === 0 ? ' primary' : '');
+        item.innerHTML = `
+          <img src="${e.target.result}" alt="Preview ${i+1}"/>
+          ${i === 0 ? '<div class="preview-primary-badge">Primary</div>' : ''}
+        `;
+        grid.appendChild(item);
+      };
+      reader.readAsDataURL(file);
+    });
+  });
+
+  /* ── VIDEO LIST ───────────────────────────── */
+  document.getElementById('videoInput').addEventListener('change', function () {
+    const list = document.getElementById('videoPreview');
+    list.innerHTML = '';
+    [...this.files].forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'video-file-item';
+      el.innerHTML = `<i class="bi bi-film"></i><span>${f.name}</span>`;
+      list.appendChild(el);
+    });
+  });
+
+  /* ── DRAG OVER STYLING ────────────────────── */
+  ['imageZone','videoZone'].forEach(id => {
+    const zone = document.getElementById(id);
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('drag-over'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+    zone.addEventListener('drop', () => zone.classList.remove('drag-over'));
+  });
+
+  /* ── FEATURED TOGGLE ──────────────────────── */
+  document.getElementById('featuredToggle').addEventListener('click', function () {
+    const cb = document.getElementById('isFeatured');
+    cb.checked = !cb.checked;
+    this.classList.toggle('checked', cb.checked);
+  });
+
+  /* ── SPEC ROWS ────────────────────────────── */
+  document.getElementById('addSpec').addEventListener('click', () => {
+    const row = document.createElement('div');
+    row.className = 'spec-row';
+    row.innerHTML = `
+      <input type="text" name="spec_key" class="f-input" placeholder="e.g. Color"/>
+      <input type="text" name="spec_value" class="f-input" placeholder="e.g. Space Black"/>
+      <button type="button" class="spec-delete-btn remove-spec" title="Remove">
+        <i class="bi bi-x-lg" style="font-size:0.7rem;"></i>
+      </button>
+    `;
+    document.getElementById('specRows').appendChild(row);
+  });
+
+  document.getElementById('specRows').addEventListener('click', e => {
+    const btn = e.target.closest('.remove-spec');
+    if (btn) btn.closest('.spec-row').remove();
+  });
+
+  /* ── INIT ─────────────────────────────────── */
+  showStep(0);
+</script>
+ 

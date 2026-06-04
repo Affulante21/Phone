@@ -1,0 +1,73 @@
+{% extends 'store/base.html' %}
+{% block title %}Reviews — Admin{% endblock %}
+{% block content %}
+<div class="container py-5">
+  <div class="d-flex align-items-center gap-3 mb-4">
+    <a href="{% url 'admin_dashboard' %}" class="btn btn-sm btn-outline-secondary text-light"><i class="bi bi-arrow-left"></i></a>
+    <h2 class="fw-700 text-light mb-0">Manage Reviews</h2>
+  </div>
+
+  <!-- Tabs: pending / all -->
+  <ul class="nav nav-tabs mb-4" style="border-bottom:1px solid var(--gs-border)">
+    <li class="nav-item">
+      <a class="nav-link active" href="#" style="color:var(--gs-accent);border-bottom:2px solid var(--gs-accent)">All Reviews ({{ reviews.count }})</a>
+    </li>
+  </ul>
+
+  <div class="row g-3">
+    {% for review in reviews %}
+    <div class="col-12">
+      <div class="gs-card p-4 d-flex gap-4 align-items-start">
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="text-light fw-600 small">{{ review.author_name }}</span>
+            <span class="text-muted small">·</span>
+            <a href="{% url 'product_detail' review.product.slug %}" class="text-muted small">{{ review.product.name }}</a>
+            <span class="text-muted small">· {{ review.created_at|date:"d M Y" }}</span>
+            {% if review.is_approved %}
+            <span class="badge" style="background:#10b98122;color:#10b981;font-size:.68rem">Approved</span>
+            {% else %}
+            <span class="badge" style="background:#f59e0b22;color:#f59e0b;font-size:.68rem">Pending</span>
+            {% endif %}
+          </div>
+          <div class="mb-1">
+            {% for i in "12345" %}
+            <i class="bi bi-star-fill" style="color:{% if forloop.counter <= review.rating %}#f59e0b{% else %}#252d3a{% endif %};font-size:.8rem"></i>
+            {% endfor %}
+          </div>
+          {% if review.title %}<p class="text-light small fw-600 mb-1">{{ review.title }}</p>{% endif %}
+          <p class="text-muted small mb-2">{{ review.body }}</p>
+          {% if review.review_image %}
+          <img src="{{ review.review_image.url }}" style="height:80px;border-radius:8px;object-fit:cover" class="me-2"/>
+          {% endif %}
+          {% if review.review_video %}
+          <video src="{{ review.review_video.url }}" controls style="height:80px;border-radius:8px"></video>
+          {% endif %}
+        </div>
+        <div class="d-flex flex-column gap-2">
+          {% if not review.is_approved %}
+          <form method="post" style="display:inline">
+            {% csrf_token %}
+            <input type="hidden" name="review_id" value="{{ review.id }}"/>
+            <input type="hidden" name="action" value="approve"/>
+            <button class="btn btn-sm" style="background:#10b98122;color:#10b981;border:1px solid #10b981" type="submit"><i class="bi bi-check-lg"></i> Approve</button>
+          </form>
+          {% endif %}
+          <form method="post" style="display:inline" onsubmit="return confirm('Delete this review?')">
+            {% csrf_token %}
+            <input type="hidden" name="review_id" value="{{ review.id }}"/>
+            <input type="hidden" name="action" value="delete"/>
+            <button class="btn btn-sm" style="background:#ef444422;color:#ef4444;border:1px solid #ef4444" type="submit"><i class="bi bi-trash"></i> Delete</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <div class="col-12 text-center py-5">
+      <i class="bi bi-star text-muted" style="font-size:3rem"></i>
+      <p class="text-muted mt-3">No reviews yet</p>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

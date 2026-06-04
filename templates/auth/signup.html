@@ -1,0 +1,345 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+
+  <title>Sign Up — All Device Store</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet"/>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            head: ['Syne', 'sans-serif'],
+            body: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            bg:       '#080910',
+            bg2:      '#0e1017',
+            card:     '#121520',
+            elevated: '#181c2a',
+            accent:   '#2563eb',
+            accentH:  '#1d4ed8',
+            txt:      '#eef2f8',
+            txt2:     '#94a3b8',
+            txt3:     '#4a5568',
+            success:  '#10b981',
+            danger:   '#ef4444',
+            warn:     '#f59e0b',
+          },
+        },
+      },
+    }
+  </script>
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+    body { font-family: 'DM Sans', sans-serif; background: #080910; color: #eef2f8; }
+
+    /* Glow blobs */
+    .blob-1 {
+      position: fixed; top: -120px; right: -120px;
+      width: 500px; height: 500px;
+      background: rgba(37,99,235,0.12); border-radius: 50%;
+      filter: blur(100px); pointer-events: none; z-index: 0;
+    }
+    .blob-2 {
+      position: fixed; bottom: -100px; left: -80px;
+      width: 380px; height: 380px;
+      background: rgba(99,102,241,0.08); border-radius: 50%;
+      filter: blur(90px); pointer-events: none; z-index: 0;
+    }
+
+    /* Input styles */
+    .field-input {
+      width: 100%;
+      background: #0e1017;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: #eef2f8;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.875rem;
+      padding: 11px 40px 11px 40px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .field-input::placeholder { color: #4a5568; }
+    .field-input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.2);
+    }
+    .field-input.error {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 3px rgba(239,68,68,0.15);
+    }
+
+    /* Password strength bars */
+    .pw-bar {
+      height: 3px; flex: 1; border-radius: 3px;
+      background: rgba(255,255,255,0.06);
+      transition: background 0.3s;
+    }
+
+    /* Submit button */
+    .btn-submit {
+      width: 100%; padding: 12px;
+      background: #2563eb; color: #fff;
+      border: none; border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem; font-weight: 700;
+      cursor: pointer; letter-spacing: 0.01em;
+      box-shadow: 0 4px 18px rgba(37,99,235,0.35);
+      transition: background 0.18s, transform 0.15s;
+    }
+    .btn-submit:hover { background: #1d4ed8; transform: translateY(-1px); }
+    .btn-submit:active { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.75; cursor: not-allowed; transform: none; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .animate-spin-fast { animation: spin 0.6s linear infinite; display: inline-block; }
+  </style>
+</head>
+
+<body class="min-h-screen flex items-center justify-center px-4 py-12 relative">
+
+  <div class="blob-1"></div>
+  <div class="blob-2"></div>
+
+  <div class="relative z-10 w-full max-w-md">
+
+    <!-- Card -->
+    <div class="rounded-2xl p-8 sm:p-10"
+         style="background:#121520;border:1px solid rgba(255,255,255,0.07);box-shadow:0 16px 45px rgba(37,99,235,0.14),0 2px 10px rgba(0,0,0,0.5);">
+
+      <!-- Logo -->
+      <div class="flex items-center justify-center gap-2.5 mb-7">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+             style="background:#2563eb;box-shadow:0 4px 14px rgba(37,99,235,0.4);">
+          <i class="bi bi-phone-fill text-white text-lg"></i>
+        </div>
+        <span class="font-head font-extrabold text-xl text-txt tracking-tight">
+          All Device<span class="text-accent">.</span>
+        </span>
+      </div>
+
+      <!-- Heading -->
+      <h1 class="font-head font-extrabold text-2xl text-center text-txt mb-1">Create Account</h1>
+      <p class="text-center text-txt3 text-sm mb-7">Join thousands of smart shoppers today</p>
+
+      <!-- Django messages (errors from server) -->
+      {% if messages %}
+        {% for message in messages %}
+        <div class="flex items-center gap-2.5 rounded-xl px-4 py-3 mb-5 text-sm font-medium"
+             style="background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;">
+          <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+          <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Error (client-side) -->
+      <div id="js-error"
+           class="hidden flex items-center gap-2.5 rounded-xl px-4 py-3 mb-5 text-sm font-medium"
+           style="background:rgba(239,68,68,0.10);border:1px solid rgba(239,68,68,0.28);color:#fca5a5;">
+        <i class="bi bi-exclamation-circle-fill flex-shrink-0"></i>
+        <span id="js-error-text"></span>
+      </div>
+
+      <!-- Form -->
+      <form method="POST" id="signup-form" novalidate>
+        {% csrf_token %}
+
+        <!-- Username -->
+        <div class="mb-4">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Username
+          </label>
+          <div class="relative">
+            <i class="bi bi-person absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="text" name="username" id="inp-username"
+                   placeholder="e.g. john_doe"
+                   value="{{ request.POST.username|default:'' }}"
+                   class="field-input" autocomplete="username" required/>
+          </div>
+        </div>
+
+        <!-- Email -->
+        <div class="mb-4">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Email Address
+          </label>
+          <div class="relative">
+            <i class="bi bi-envelope absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="email" name="email" id="inp-email"
+                   placeholder="you@example.com"
+                   value="{{ request.POST.email|default:'' }}"
+                   class="field-input" autocomplete="email" required/>
+          </div>
+        </div>
+
+        <!-- Password -->
+        <div class="mb-4">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Password
+          </label>
+          <div class="relative">
+            <i class="bi bi-lock absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="password" name="password" id="inp-pw"
+                   placeholder="Create a strong password"
+                   class="field-input pr-11" autocomplete="new-password" required
+                   oninput="checkStrength(this.value)"/>
+            <button type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-txt3 hover:text-txt2 transition-colors"
+                    onclick="togglePw('inp-pw','eye1')">
+              <i class="bi bi-eye text-base" id="eye1"></i>
+            </button>
+          </div>
+          <!-- Strength bars -->
+          <div class="flex gap-1 mt-2" id="strength-bars">
+            <div class="pw-bar" id="bar1"></div>
+            <div class="pw-bar" id="bar2"></div>
+            <div class="pw-bar" id="bar3"></div>
+            <div class="pw-bar" id="bar4"></div>
+          </div>
+          <p class="text-[0.68rem] mt-1 h-4 transition-all" id="pw-label" style="color:#4a5568;"></p>
+        </div>
+
+        <!-- Confirm Password -->
+        <div class="mb-1">
+          <label class="block text-[0.7rem] font-bold uppercase tracking-widest text-txt3 mb-1.5">
+            Confirm Password
+          </label>
+          <div class="relative">
+            <i class="bi bi-shield-lock absolute left-3 top-1/2 -translate-y-1/2 text-txt3 text-base pointer-events-none"></i>
+            <input type="password" name="confirm_password" id="inp-cpw"
+                   placeholder="Repeat your password"
+                   class="field-input pr-11" autocomplete="new-password" required/>
+            <button type="button"
+                    class="absolute right-3 top-1/2 -translate-y-1/2 text-txt3 hover:text-txt2 transition-colors"
+                    onclick="togglePw('inp-cpw','eye2')">
+              <i class="bi bi-eye text-base" id="eye2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Submit -->
+        <button type="submit" class="btn-submit mt-6" id="submit-btn">
+          Create Account &nbsp;<i class="bi bi-arrow-right"></i>
+        </button>
+
+      </form>
+
+      <!-- Divider -->
+      <div class="flex items-center gap-3 my-5">
+        <div class="flex-1 h-px" style="background:rgba(255,255,255,0.06);"></div>
+        <span class="text-txt3 text-xs">or</span>
+        <div class="flex-1 h-px" style="background:rgba(255,255,255,0.06);"></div>
+      </div>
+
+      <!-- Sign in link -->
+      <p class="text-center text-sm text-txt2">
+        Already have an account?
+        <a href="{% url 'signin' %}" class="text-blue-400 font-semibold hover:text-blue-300 transition-colors">Sign in</a>
+      </p>
+
+      <!-- Terms -->
+      <p class="text-center text-[0.7rem] text-txt3 mt-4 leading-relaxed">
+        By signing up you agree to our
+        <a href="#" class="text-blue-500 hover:text-blue-400">Terms of Service</a>
+        and
+        <a href="#" class="text-blue-500 hover:text-blue-400">Privacy Policy</a>
+      </p>
+
+    </div><!-- /card -->
+
+    <!-- Back to store -->
+    <p class="text-center text-xs text-txt3 mt-6">
+      <a href="{% url 'home' %}" class="hover:text-txt2 transition-colors flex items-center justify-center gap-1.5">
+        <i class="bi bi-arrow-left text-xs"></i> Back to All Device Store
+      </a>
+    </p>
+
+  </div><!-- /z-10 wrapper -->
+
+  <!-- ══ SCRIPTS ══════════════════════════════════ -->
+  <script>
+    /* --- Toggle password visibility --- */
+    function togglePw(inputId, iconId) {
+      const inp = document.getElementById(inputId);
+      const ico = document.getElementById(iconId);
+      if (inp.type === 'password') {
+        inp.type = 'text';
+        ico.className = 'bi bi-eye-slash text-base';
+      } else {
+        inp.type = 'password';
+        ico.className = 'bi bi-eye text-base';
+      }
+    }
+
+    /* --- Password strength indicator --- */
+    function checkStrength(val) {
+      let score = 0;
+      if (val.length >= 8)          score++;
+      if (/[A-Z]/.test(val))        score++;
+      if (/[0-9]/.test(val))        score++;
+      if (/[^A-Za-z0-9]/.test(val)) score++;
+
+      const colors = ['#ef4444', '#f59e0b', '#3b82f6', '#10b981'];
+      const labels = ['Weak', 'Fair', 'Good', 'Strong'];
+
+      for (let i = 1; i <= 4; i++) {
+        const bar = document.getElementById('bar' + i);
+        bar.style.background = (val.length && i <= score)
+          ? colors[score - 1]
+          : 'rgba(255,255,255,0.06)';
+      }
+
+      const label = document.getElementById('pw-label');
+      if (val.length && score) {
+        label.textContent = labels[score - 1];
+        label.style.color  = colors[score - 1];
+      } else {
+        label.textContent = '';
+      }
+    }
+
+    /* --- Client-side validation before submit --- */
+    document.getElementById('signup-form').addEventListener('submit', function(e) {
+      const u = document.getElementById('inp-username').value.trim();
+      const em = document.getElementById('inp-email').value.trim();
+      const pw = document.getElementById('inp-pw').value;
+      const cpw = document.getElementById('inp-cpw').value;
+      const errBox  = document.getElementById('js-error');
+      const errText = document.getElementById('js-error-text');
+
+      errBox.classList.add('hidden');
+
+      const showErr = (msg) => {
+        errText.textContent = msg;
+        errBox.classList.remove('hidden');
+        errBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        e.preventDefault();
+      };
+
+      if (!u)                         return showErr('Username is required.');
+      if (u.length < 3)               return showErr('Username must be at least 3 characters.');
+      if (!em || !em.includes('@'))   return showErr('Please enter a valid email address.');
+      if (pw.length < 8)              return showErr('Password must be at least 8 characters.');
+      if (pw !== cpw)                 return showErr('Passwords do not match.');
+
+      /* Loading state */
+      const btn = document.getElementById('submit-btn');
+      btn.innerHTML = '<i class="bi bi-arrow-repeat animate-spin-fast"></i>&nbsp; Creating account…';
+      btn.disabled = true;
+    });
+  </script>
+
+</body>
+</html>

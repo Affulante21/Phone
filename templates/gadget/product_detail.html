@@ -1,0 +1,417 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{{ product.name }} — All Devices Store</title>
+  {% if product.meta_description %}
+  <meta name="description" content="{{ product.meta_description }}"/>
+  {% endif %}
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css"/>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+  <style>
+    body { background: #060810; font-family: 'Outfit', sans-serif; color: #fff; }
+    .font-display { font-family: 'Syne', sans-serif; }
+    .gradient-text {
+      background: linear-gradient(135deg, #00D4FF, #0099CC);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .btn-cyan {
+      background: #00D4FF;
+      color: #03070F;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-cyan:hover { opacity: 0.85; }
+    .btn-outline {
+      background: transparent;
+      color: rgba(255,255,255,0.8);
+      font-family: 'Outfit', sans-serif;
+      font-weight: 500;
+      border-radius: 12px;
+      padding: 14px 28px;
+      font-size: 15px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid rgba(255,255,255,0.15);
+      transition: all 0.2s;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-outline:hover { border-color: rgba(0,212,255,0.5); color: #fff; }
+    .thumb-btn {
+      border: 2px solid transparent;
+      border-radius: 10px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: border-color 0.2s;
+      aspect-ratio: 1;
+    }
+    .thumb-btn.active, .thumb-btn:hover { border-color: #00D4FF; }
+    .tab-btn {
+      padding: 10px 20px;
+      font-size: 14px;
+      color: rgba(255,255,255,0.4);
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: transparent;
+      border-top: none;
+      border-left: none;
+      border-right: none;
+      font-family: 'Outfit', sans-serif;
+    }
+    .tab-btn.active { color: #00D4FF; border-bottom-color: #00D4FF; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 6px;
+      padding: 4px 10px;
+    }
+    .badge-new { background: rgba(0,212,255,0.15); color: #00D4FF; }
+    .badge-sale { background: rgba(239,68,68,0.15); color: #f87171; }
+    .grid-pattern {
+      background-image:
+        linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+      background-size: 48px 48px;
+    }
+    .card-hover { transition: transform 0.25s, box-shadow 0.25s; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 20px 60px rgba(0,212,255,0.1); }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #060810; }
+    ::-webkit-scrollbar-thumb { background: #1A1F3A; border-radius: 3px; }
+  </style>
+</head>
+<body class="grid-pattern min-h-screen">
+
+  <!-- NAVBAR -->
+  <nav class="sticky top-0 z-50 border-b border-white/5" style="background: rgba(6,8,16,0.95); backdrop-filter: blur(12px);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <a href="/" class="font-display font-800 text-xl gradient-text">ALL DEVICES</a>
+      <a href="{% url 'gadget:product_list' %}" class="flex items-center gap-2 text-sm text-white/60 hover:text-white transition">
+        <i class="ti ti-arrow-left"></i> Back to Shop
+      </a>
+    </div>
+  </nav>
+
+  <!-- BREADCRUMB -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-2">
+    <div class="flex items-center gap-2 text-xs text-white/30">
+      <a href="/" class="hover:text-white transition">Home</a>
+      <i class="ti ti-chevron-right text-xs"></i>
+      <a href="{% url 'gadget:product_list' %}" class="hover:text-white transition">Shop</a>
+      {% if product.category %}
+      <i class="ti ti-chevron-right text-xs"></i>
+      <a href="{% url 'gadget:product_list' %}?category={{ product.category.slug }}" class="hover:text-white transition">
+        {{ product.category.name }}
+      </a>
+      {% endif %}
+      <i class="ti ti-chevron-right text-xs"></i>
+      <span class="text-white/60 truncate max-w-xs">{{ product.name }}</span>
+    </div>
+  </div>
+
+  <!-- MAIN PRODUCT SECTION -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid lg:grid-cols-2 gap-10 lg:gap-16">
+
+      <!-- LEFT: Image Gallery -->
+      <div>
+        <!-- Main image -->
+        <div class="relative rounded-2xl overflow-hidden mb-4"
+             style="aspect-ratio:4/3; background:#0A0E1C; box-shadow:0 0 0 1px rgba(0,212,255,0.1);">
+          {% if product.thumbnail %}
+          <img id="main-image" src="{{ product.thumbnail.url }}" alt="{{ product.name }}"
+               class="w-full h-full object-cover"/>
+          {% else %}
+          <div class="w-full h-full flex items-center justify-center">
+            <i class="ti ti-device-mobile text-white/10 text-8xl"></i>
+          </div>
+          {% endif %}
+
+          <!-- Condition badge -->
+          <div class="absolute top-3 left-3">
+            <span class="badge" style="background:rgba(6,8,16,0.8); border:1px solid rgba(255,255,255,0.1); color:rgba(255,255,255,0.7);">
+              {{ product.get_condition_display }}
+            </span>
+          </div>
+
+          <!-- Discount badge -->
+          {% if product.is_discounted %}
+          <div class="absolute top-3 right-3">
+            <span class="badge badge-sale text-base px-3 py-1">-{{ product.discount_percentage }}% OFF</span>
+          </div>
+          {% endif %}
+        </div>
+
+        <!-- Thumbnail strip -->
+        {% if images %}
+        <div class="grid grid-cols-5 gap-2">
+          <!-- Main thumbnail -->
+          <button class="thumb-btn active" onclick="switchImage(this, '{{ product.thumbnail.url }}')">
+            <img src="{{ product.thumbnail.url }}" alt="Main" class="w-full h-full object-cover"/>
+          </button>
+          {% for img in images %}
+          <button class="thumb-btn" onclick="switchImage(this, '{{ img.image.url }}')">
+            <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:product.name }}" class="w-full h-full object-cover"/>
+          </button>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Video section -->
+        {% if product.video_url or product.video_file %}
+        <div class="mt-4 p-4 rounded-2xl border border-white/5" style="background:#0A0E1C;">
+          <p class="text-white/50 text-xs uppercase tracking-widest mb-3 flex items-center gap-2">
+            <i class="ti ti-player-play text-cyan-400"></i> Product Video
+          </p>
+          {% if product.video_url %}
+          <div class="rounded-xl overflow-hidden" style="aspect-ratio:16/9;">
+            {% if 'youtube' in product.video_url %}
+            {% with yt_id=product.video_url|slice:"-11:" %}
+            <iframe src="https://www.youtube.com/embed/{{ yt_id }}" class="w-full h-full"
+                    frameborder="0" allowfullscreen></iframe>
+            {% endwith %}
+            {% else %}
+            <a href="{{ product.video_url }}" target="_blank" class="flex items-center justify-center h-full bg-white/5 rounded-xl hover:bg-white/10 transition">
+              <i class="ti ti-external-link text-white/40 text-3xl"></i>
+            </a>
+            {% endif %}
+          </div>
+          {% elif product.video_file %}
+          <video controls class="w-full rounded-xl">
+            <source src="{{ product.video_file.url }}">
+          </video>
+          {% endif %}
+        </div>
+        {% endif %}
+      </div>
+
+      <!-- RIGHT: Product Info -->
+      <div>
+        <!-- Brand & Category -->
+        <div class="flex items-center gap-3 mb-3">
+          {% if product.brand %}
+          <span class="text-cyan-400 text-sm font-500">{{ product.brand.name }}</span>
+          <span class="text-white/20">·</span>
+          {% endif %}
+          {% if product.category %}
+          <span class="text-white/40 text-sm">{{ product.category.name }}</span>
+          {% endif %}
+          {% if product.is_new_arrival %}
+          <span class="badge badge-new ml-auto">New Arrival</span>
+          {% endif %}
+        </div>
+
+        <!-- Title -->
+        <h1 class="font-display font-800 text-2xl sm:text-3xl lg:text-4xl text-white leading-tight mb-4">
+          {{ product.name }}
+        </h1>
+
+        <!-- Short description -->
+        <p class="text-white/50 text-base leading-relaxed mb-6">{{ product.short_description }}</p>
+
+        <!-- Price block -->
+        <div class="p-5 rounded-2xl mb-6 border border-white/5" style="background:#0A0E1C;">
+          <div class="flex items-end gap-4 flex-wrap">
+            <div>
+              <p class="text-white/30 text-xs uppercase tracking-widest mb-1">Price</p>
+              <p class="font-display font-800 text-4xl" style="color:#00D4FF;">
+                ₦{{ product.price|floatformat:0 }}
+              </p>
+            </div>
+            {% if product.is_discounted %}
+            <div>
+              <p class="text-white/30 text-xs line-through mb-1">₦{{ product.old_price|floatformat:0 }}</p>
+              <span class="badge badge-sale">Save ₦{{ product.old_price|floatformat:0 }}</span>
+            </div>
+            {% endif %}
+          </div>
+
+          <!-- Availability -->
+          <div class="flex items-center gap-2 mt-4 pt-4 border-t border-white/5">
+            {% if product.availability == 'in_stock' %}
+            <span class="w-2 h-2 rounded-full bg-green-400"></span>
+            <span class="text-green-400 text-sm font-500">In Stock</span>
+            {% if product.stock_quantity %}
+            <span class="text-white/20 text-sm">· {{ product.stock_quantity }} units left</span>
+            {% endif %}
+            {% elif product.availability == 'limited' %}
+            <span class="w-2 h-2 rounded-full bg-orange-400"></span>
+            <span class="text-orange-400 text-sm font-500">Limited Stock</span>
+            {% elif product.availability == 'pre_order' %}
+            <span class="w-2 h-2 rounded-full bg-cyan-400"></span>
+            <span class="text-cyan-400 text-sm font-500">Pre-Order Available</span>
+            {% else %}
+            <span class="w-2 h-2 rounded-full bg-red-400"></span>
+            <span class="text-red-400 text-sm font-500">Out of Stock</span>
+            {% endif %}
+            <span class="ml-auto text-white/20 text-xs">SKU: {{ product.sku }}</span>
+          </div>
+        </div>
+
+        <!-- CTA Buttons -->
+        <div class="flex flex-col sm:flex-row gap-3 mb-6">
+          <a href="https://wa.me/2348032052099?text=Hi, I want to order: {{ product.name }} (₦{{ product.price|floatformat:0 }})"
+             target="_blank" class="btn-cyan flex-1 justify-center">
+            <i class="ti ti-brand-whatsapp"></i>
+            Order via WhatsApp
+          </a>
+          <a href="tel:08032052099" class="btn-outline flex-1 justify-center">
+            <i class="ti ti-phone" style="color:#00D4FF;"></i>
+            Call to Order
+          </a>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="grid grid-cols-3 gap-3 mb-8">
+          <div class="flex flex-col items-center gap-1 p-3 rounded-xl border border-white/5 text-center" style="background:#0A0E1C;">
+            <i class="ti ti-shield-check text-green-400 text-xl"></i>
+            <span class="text-white/50 text-xs">100% Original</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-3 rounded-xl border border-white/5 text-center" style="background:#0A0E1C;">
+            <i class="ti ti-truck text-cyan-400 text-xl"></i>
+            <span class="text-white/50 text-xs">Fast Delivery</span>
+          </div>
+          <div class="flex flex-col items-center gap-1 p-3 rounded-xl border border-white/5 text-center" style="background:#0A0E1C;">
+            <i class="ti ti-refresh text-purple-400 text-xl"></i>
+            <span class="text-white/50 text-xs">Easy Returns</span>
+          </div>
+        </div>
+
+        <!-- Tags -->
+        {% if product.tags.all %}
+        <div class="flex flex-wrap gap-2">
+          {% for tag in product.tags.all %}
+          <span class="text-xs border border-white/10 rounded-full px-3 py-1 text-white/40">
+            #{{ tag.name }}
+          </span>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <!-- TABS: Description / Specs / Features -->
+    <div class="mt-14">
+      <div class="border-b border-white/10 flex gap-0 overflow-x-auto">
+        <button class="tab-btn active" onclick="switchTab(this, 'tab-desc')">Description</button>
+        {% if specs %}<button class="tab-btn" onclick="switchTab(this, 'tab-specs')">Specifications</button>{% endif %}
+        {% if features %}<button class="tab-btn" onclick="switchTab(this, 'tab-features')">Key Features</button>{% endif %}
+      </div>
+
+      <!-- Description tab -->
+      <div id="tab-desc" class="tab-content active py-6">
+        <div class="prose prose-invert max-w-none text-white/60 leading-relaxed text-base">
+          {{ product.description|linebreaks }}
+        </div>
+      </div>
+
+      <!-- Specs tab -->
+      {% if specs %}
+      <div id="tab-specs" class="tab-content py-6">
+        <div class="grid sm:grid-cols-2 gap-3 max-w-2xl">
+          {% for key, value in specs.items %}
+          <div class="flex justify-between gap-4 p-3 rounded-xl border border-white/5" style="background:#0A0E1C;">
+            <span class="text-white/40 text-sm">{{ key }}</span>
+            <span class="text-white text-sm font-500 text-right">{{ value }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endif %}
+
+      <!-- Features tab -->
+      {% if features %}
+      <div id="tab-features" class="tab-content py-6">
+        <ul class="space-y-3 max-w-xl">
+          {% for feature in features %}
+          {% if feature %}
+          <li class="flex items-start gap-3 text-white/60">
+            <i class="ti ti-circle-check text-cyan-400 mt-0.5 flex-shrink-0"></i>
+            {{ feature }}
+          </li>
+          {% endif %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- RELATED PRODUCTS -->
+    {% if related_products %}
+    <div class="mt-16">
+      <div class="flex items-center gap-2 mb-6">
+        <span class="w-1 h-5 rounded-full" style="background:#00D4FF;"></span>
+        <h2 class="font-display font-700 text-xl text-white">You May Also Like</h2>
+      </div>
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+        {% for related in related_products %}
+        <a href="{% url 'gadget:product_detail' related.slug %}"
+           class="group card-hover block rounded-2xl overflow-hidden border border-white/5"
+           style="background:#0A0E1C;">
+          <div class="relative overflow-hidden" style="aspect-ratio:4/3;">
+            {% if related.thumbnail %}
+            <img src="{{ related.thumbnail.url }}" alt="{{ related.name }}"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"/>
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center bg-white/5">
+              <i class="ti ti-device-mobile text-white/20 text-3xl"></i>
+            </div>
+            {% endif %}
+          </div>
+          <div class="p-3">
+            <p class="text-white text-sm font-500 truncate">{{ related.name }}</p>
+            <p class="font-display font-700 text-base mt-1" style="color:#00D4FF;">₦{{ related.price|floatformat:0 }}</p>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+  </div>
+
+  <!-- Footer strip -->
+  <div class="border-t border-white/5 mt-16 py-6 text-center">
+    <p class="text-white/20 text-xs">© 2025 All Devices Store · 8 Oshitelu Street, Computer Village, Ikeja · 08032052099</p>
+  </div>
+
+  <script>
+    // Image gallery switcher
+    function switchImage(btn, url) {
+      document.getElementById('main-image').src = url;
+      document.querySelectorAll('.thumb-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    // Tab switcher
+    function switchTab(btn, tabId) {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(tabId).classList.add('active');
+    }
+  </script>
+
+</body>
+</html>
